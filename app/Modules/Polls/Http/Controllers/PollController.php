@@ -5,6 +5,7 @@ namespace App\Modules\Polls\Http\Controllers;
 use App\Models\User;
 use App\Modules\Polls\Actions\CreatePoll;
 use App\Modules\Polls\Models\Poll;
+use App\Modules\Polls\Support\DeadlineInput;
 use App\Modules\Polls\Support\OptionInput;
 use App\Modules\Polls\Support\PollAccess;
 use App\Modules\Polls\Support\PollResults;
@@ -40,6 +41,7 @@ class PollController
             'allow_maybe' => ['boolean'],
             'notify_on_vote' => ['boolean'],
             'require_email' => ['boolean'],
+            'closes_at' => DeadlineInput::rules(),
             ...OptionInput::rules('options'),
         ]);
 

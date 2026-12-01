@@ -11,7 +11,17 @@ use Illuminate\Mail\Mailables\Envelope;
 
 class FinalDateMail extends Mailable
 {
-    public function __construct(public Poll $poll, public PollOption $option, public string $pollUrl, public string $ics) {}
+    /**
+     * @param  array{google: string, outlook: string, office365: string}  $calendar
+     */
+    public function __construct(
+        public Poll $poll,
+        public PollOption $option,
+        public string $pollUrl,
+        public string $ics,
+        public array $calendar,
+        public string $icsUrl,
+    ) {}
 
     public function envelope(): Envelope
     {

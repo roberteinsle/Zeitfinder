@@ -58,6 +58,33 @@ final class PollResults
     }
 
     /**
+     * The single option with the most votes, or null on a tie or without any yes/maybe.
+     */
+    public function winner(): ?PollOption
+    {
+        if (count($this->bestOptionIds) !== 1) {
+            return null;
+        }
+
+        return $this->poll->options->firstWhere('id', $this->bestOptionIds[0]);
+    }
+
+    public function hasTie(): bool
+    {
+        return count($this->bestOptionIds) > 1;
+    }
+
+    /**
+     * The best options in date order (one entry unless there is a tie).
+     *
+     * @return list<PollOption>
+     */
+    public function bestOptions(): array
+    {
+        return array_values($this->poll->options->filter(fn (PollOption $o) => $this->isBest($o))->all());
+    }
+
+    /**
      * Options sorted best first.
      *
      * @return list<PollOption>

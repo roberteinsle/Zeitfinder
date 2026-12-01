@@ -11,6 +11,9 @@ use App\Support\Registries\DomainEventRegistry;
 
 /**
  * Fixes the final date. Listeners (notifications module) inform everybody.
+ *
+ * Works on open and closed polls. A results mail that is still pending is dropped: the
+ * final-date mail replaces it.
  */
 final class FinalizePoll
 {
@@ -27,6 +30,8 @@ final class FinalizePoll
             'status' => PollStatus::Finalized,
             'final_option_id' => $option->id,
             'finalized_at' => now(),
+            'closed_at' => $poll->closed_at ?? now(),
+            'results_mail_due_at' => $poll->results_mailed_at !== null ? $poll->results_mail_due_at : null,
         ])->save();
 
         $this->activity->log('poll.finalized', $poll, ['option_id' => $option->id]);

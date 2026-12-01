@@ -21,6 +21,8 @@ services:
       - CREDIT_NAME=${CREDIT_NAME:-}
       - CREDIT_URL=${CREDIT_URL:-}
       - CREDIT_PLACE=${CREDIT_PLACE:-}
+      # Minutes between a poll closing at its deadline and the results mail (default 60).
+      - RESULTS_MAIL_DELAY_MINUTES=${RESULTS_MAIL_DELAY_MINUTES:-60}
       - SESSION_SECURE_COOKIE=true
       - LOG_CHANNEL=stderr
       - DB_CONNECTION=pgsql

@@ -5,6 +5,7 @@ namespace App\Modules\Polls\Actions;
 use App\Models\User;
 use App\Modules\Polls\Events\PollCreated;
 use App\Modules\Polls\Models\Poll;
+use App\Modules\Polls\Support\DeadlineInput;
 use App\Modules\Polls\Support\OptionInput;
 use App\Support\ActivityLogger;
 use App\Support\Registries\DomainEventRegistry;
@@ -20,7 +21,7 @@ final class CreatePoll
     ) {}
 
     /**
-     * @param  array{title: string, description?: string|null, location?: string|null, organizer_name: string, organizer_email: string, allow_maybe?: bool, notify_on_vote?: bool, require_email?: bool, options: array<int, array{date: string, start?: string|null, end?: string|null}>}  $data
+     * @param  array{title: string, description?: string|null, location?: string|null, organizer_name: string, organizer_email: string, allow_maybe?: bool, notify_on_vote?: bool, require_email?: bool, closes_at?: string|null, options: array<int, array{date: string, start?: string|null, end?: string|null}>}  $data
      * @return array{0: Poll, 1: string} the poll and the plain admin token
      */
     public function __invoke(array $data, ?User $user = null): array
@@ -37,6 +38,7 @@ final class CreatePoll
                 'allow_maybe' => $data['allow_maybe'] ?? true,
                 'notify_on_vote' => $data['notify_on_vote'] ?? false,
                 'require_email' => $data['require_email'] ?? true,
+                'closes_at' => DeadlineInput::parse($data['closes_at'] ?? null),
             ]);
             $poll->forceFill([
                 'public_id' => $this->uniquePublicId(),

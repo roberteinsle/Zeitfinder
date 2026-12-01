@@ -16,6 +16,11 @@ return [
 
     'max_options_per_poll' => 60,
 
+    // When a poll closes at its deadline, the results mail goes out this many minutes later.
+    // The organizer can fix the final date in between; everybody then gets the final-date mail
+    // instead. Closing by hand sends the results at once.
+    'results_mail_delay_minutes' => (int) env('RESULTS_MAIL_DELAY_MINUTES', 60),
+
     // Polls are deleted this many months after their last date, activity log entries after the
     // same time. The privacy page states this number.
     'retention_months' => 6,

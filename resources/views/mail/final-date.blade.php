@@ -3,15 +3,9 @@
 
 **{{ $poll->title }}**
 
-<x-mail::panel>
-{{ $option->fullLabel() }}
-@if ($poll->location)
+<x-mail::zf-option :option="$option" :badge="__('Termin steht fest')" :location="$poll->location" />
 
-{{ __('Ort: :location', ['location' => $poll->location]) }}
-@endif
-</x-mail::panel>
-
-{{ __('Den Kalendereintrag findest du im Anhang.') }}
+<x-mail::zf-calendar :links="$calendar" :ics="$icsUrl" />
 
 <x-mail::button :url="$pollUrl">
 {{ __('Zur Umfrage') }}

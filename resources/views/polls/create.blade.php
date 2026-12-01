@@ -25,6 +25,13 @@
                                placeholder="{{ __('z. B. Online oder Musterstraße 1') }}" class="input @error('location') input-error @enderror">
                         <x-field-error name="location" />
                     </div>
+                    <div>
+                        <label for="closes_at" class="label">{{ __('Abstimmung offen bis') }} <span class="font-normal text-zinc-400">({{ __('optional') }})</span></label>
+                        <input id="closes_at" name="closes_at" type="datetime-local" value="{{ old('closes_at') }}"
+                               min="{{ \App\Modules\Polls\Support\DeadlineInput::value(now()) }}" class="input @error('closes_at') input-error @enderror" aria-describedby="closes_at_hint">
+                        <x-field-error name="closes_at" />
+                        <p id="closes_at_hint" class="mt-1.5 text-xs text-zinc-500">{{ __('Danach schließt die Umfrage automatisch, und alle mit E-Mail-Adresse bekommen das Ergebnis.') }}</p>
+                    </div>
                 </div>
                 <div>
                     <label for="description" class="label">{{ __('Beschreibung') }} <span class="font-normal text-zinc-400">({{ __('optional') }})</span></label>

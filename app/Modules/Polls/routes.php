@@ -21,7 +21,7 @@ Route::middleware('web')->group(function () {
 Route::middleware([KeepOutCrawlers::class, 'web'])->group(function () {
     Route::get('/u/{poll}', [PollController::class, 'show'])->name('polls.show');
     Route::get('/u/{poll}/bereit', [PollController::class, 'created'])->name('polls.created');
-    Route::get('/u/{poll}/termin.ics', CalendarController::class)->name('polls.calendar');
+    Route::get('/u/{poll}/termin.ics', CalendarController::class)->middleware('throttle:secret-links')->name('polls.calendar');
 
     Route::middleware('throttle:vote')->group(function () {
         Route::post('/u/{poll}/antwort', [VoteController::class, 'store'])->name('polls.vote');
@@ -37,6 +37,7 @@ Route::middleware([KeepOutCrawlers::class, 'web'])->group(function () {
         Route::get('/u/{poll}/verwalten', [ManageController::class, 'show'])->name('polls.manage');
         Route::put('/u/{poll}/verwalten', [ManageController::class, 'update'])->name('polls.manage.update');
         Route::post('/u/{poll}/festlegen', [ManageController::class, 'finalize'])->name('polls.finalize');
+        Route::post('/u/{poll}/schliessen', [ManageController::class, 'close'])->name('polls.close');
         Route::post('/u/{poll}/wieder-oeffnen', [ManageController::class, 'reopen'])->name('polls.reopen');
         Route::delete('/u/{poll}/teilnehmende/{participant}', [ManageController::class, 'removeParticipant'])
             ->whereNumber('participant')->name('polls.participants.destroy');

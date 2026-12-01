@@ -29,6 +29,10 @@ use Illuminate\Support\Carbon;
  * @property PollStatus $status
  * @property int|null $final_option_id
  * @property Carbon|null $finalized_at
+ * @property Carbon|null $closes_at
+ * @property Carbon|null $closed_at
+ * @property Carbon|null $results_mail_due_at
+ * @property Carbon|null $results_mailed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, PollOption> $options
@@ -43,11 +47,11 @@ class Poll extends Model
     use HasFactory;
 
     /**
-     * public_id, user_id, admin_token_hash, status and final_* are internal (forceFill).
+     * public_id, user_id, admin_token_hash, status, final_*, closed_at and results_* are internal (forceFill).
      *
      * @var list<string>
      */
-    protected $fillable = ['title', 'description', 'location', 'organizer_name', 'organizer_email', 'allow_maybe', 'notify_on_vote', 'require_email'];
+    protected $fillable = ['title', 'description', 'location', 'organizer_name', 'organizer_email', 'allow_maybe', 'notify_on_vote', 'require_email', 'closes_at'];
 
     protected $hidden = ['admin_token_hash'];
 
@@ -66,6 +70,10 @@ class Poll extends Model
             'require_email' => 'boolean',
             'status' => PollStatus::class,
             'finalized_at' => 'datetime',
+            'closes_at' => 'datetime',
+            'closed_at' => 'datetime',
+            'results_mail_due_at' => 'datetime',
+            'results_mailed_at' => 'datetime',
         ];
     }
 
@@ -106,9 +114,35 @@ class Poll extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Accepts votes: not closed, not finalized and the deadline (if any) has not passed yet.
+     * The deadline counts at once, even before the heartbeat has marked the poll as closed.
+     */
     public function isOpen(): bool
     {
-        return $this->status === PollStatus::Open;
+        return $this->status === PollStatus::Open && ! $this->deadlinePassed();
+    }
+
+    /**
+     * Voting has ended without a final date (closed by hand or at the deadline).
+     */
+    public function isClosed(): bool
+    {
+        return $this->status === PollStatus::Closed
+            || ($this->status === PollStatus::Open && $this->deadlinePassed());
+    }
+
+    /**
+     * The status as people see it: an open poll past its deadline already counts as closed.
+     */
+    public function displayStatus(): PollStatus
+    {
+        return $this->isClosed() ? PollStatus::Closed : $this->status;
+    }
+
+    public function deadlinePassed(): bool
+    {
+        return $this->closes_at !== null && ! $this->closes_at->isFuture();
     }
 
     public function isFinalized(): bool

@@ -10,7 +10,7 @@
         <div class="min-w-0">
             <p class="text-sm font-medium text-ink">{{ __('Umfrage verwalten') }}</p>
             <h1 class="mt-1 text-3xl font-medium tracking-tight break-words">{{ $poll->title }}</h1>
-            <p class="mt-2 text-sm text-zinc-500">{{ $poll->status->label() }} · {{ trans_choice(':count Teilnahme|:count Teilnahmen', $participantCount, ['count' => $participantCount]) }}</p>
+            <p class="mt-2 text-sm text-zinc-500">{{ $poll->displayStatus()->label() }} · {{ trans_choice(':count Teilnahme|:count Teilnahmen', $participantCount, ['count' => $participantCount]) }}@if ($poll->isOpen() && $poll->closes_at) · {{ __('offen bis :date', ['date' => DisplayTime::dateTime($poll->closes_at)]) }}@endif</p>
         </div>
         <a href="{{ route('polls.show', $poll) }}" class="btn-secondary shrink-0">{{ __('Zur Umfrage') }}</a>
     </div>
@@ -33,6 +33,22 @@
                     <button class="btn-secondary">{{ __('Abstimmung wieder öffnen') }}</button>
                 </form>
             @else
+                @if ($poll->isClosed())
+                    <div class="mb-6 rounded-xl bg-zinc-100 p-4 dark:bg-zinc-800" data-poll-closed>
+                        <p class="font-medium">{{ __('Die Abstimmung ist beendet.') }}</p>
+                        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                            @if ($poll->results_mailed_at)
+                                {{ __('Alle Teilnehmenden mit E-Mail-Adresse haben das Ergebnis am :date bekommen.', ['date' => DisplayTime::dateTime($poll->results_mailed_at)]) }}
+                            @else
+                                {{ __('Das Ergebnis geht am :date per E-Mail an alle Teilnehmenden. Legst du vorher den Termin fest, bekommen sie stattdessen die Termin-Mail mit Kalendereintrag.', ['date' => DisplayTime::dateTime(($poll->results_mail_due_at ?? $poll->closes_at ?? now())->copy()->max(now()))]) }}
+                            @endif
+                        </p>
+                        <form method="POST" action="{{ route('polls.reopen', $poll) }}" class="mt-3" data-confirm="{{ __('Abstimmung wieder öffnen?') }}">
+                            @csrf
+                            <button class="btn-secondary">{{ __('Abstimmung wieder öffnen') }}</button>
+                        </form>
+                    </div>
+                @endif
                 <h2 class="text-lg font-medium">{{ __('Finalen Termin festlegen') }}</h2>
                 <p class="mt-1 text-sm text-zinc-500">{{ __('Sortiert nach Zusagen. Nach dem Festlegen bekommen alle eine E-Mail mit Kalendereintrag.') }}</p>
                 <form method="POST" action="{{ route('polls.finalize', $poll) }}" class="mt-4" data-confirm="{{ __('Diesen Termin festlegen und alle benachrichtigen?') }}">
@@ -58,6 +74,17 @@
                     </div>
                     <button type="submit" class="btn-primary mt-5 w-full sm:w-auto"><x-glyph name="check" class="size-4" />{{ __('Termin festlegen & alle benachrichtigen') }}</button>
                 </form>
+
+                @if ($poll->isOpen())
+                    <div class="mt-6 border-t border-zinc-100 pt-5 dark:border-zinc-800">
+                        <h3 class="font-medium">{{ __('Abstimmung beenden') }}</h3>
+                        <p class="mt-1 text-sm text-zinc-500">{{ __('Niemand kann mehr abstimmen, und alle mit E-Mail-Adresse bekommen sofort das Ergebnis mit dem Termin, der die meisten Stimmen hat. Den finalen Termin kannst du danach noch festlegen.') }}</p>
+                        <form method="POST" action="{{ route('polls.close', $poll) }}" class="mt-3" data-confirm="{{ __('Abstimmung jetzt beenden und allen das Ergebnis schicken?') }}">
+                            @csrf
+                            <button type="submit" class="btn-secondary w-full sm:w-auto"><x-glyph name="lock" class="size-4" />{{ __('Abstimmung beenden & Ergebnis senden') }}</button>
+                        </form>
+                    </div>
+                @endif
             @endif
         </section>
 
@@ -111,6 +138,14 @@
                     <textarea id="description" name="description" rows="3" maxlength="2000" class="input @error('description') input-error @enderror">{{ old('description', $poll->description) }}</textarea>
                     <x-field-error name="description" />
                 </div>
+                @if ($poll->isOpen())
+                    <div>
+                        <label for="closes_at" class="label">{{ __('Abstimmung offen bis') }} <span class="font-normal text-zinc-400">({{ __('optional') }})</span></label>
+                        <input id="closes_at" name="closes_at" type="datetime-local" value="{{ old('closes_at', \App\Modules\Polls\Support\DeadlineInput::value($poll->closes_at)) }}" class="input @error('closes_at') input-error @enderror" aria-describedby="closes_at_hint">
+                        <x-field-error name="closes_at" />
+                        <p id="closes_at_hint" class="mt-1.5 text-xs text-zinc-500">{{ __('Danach schließt die Umfrage automatisch. Das Ergebnis geht :minutes Minuten später an alle mit E-Mail-Adresse; legst du vorher den Termin fest, bekommen sie stattdessen die Termin-Mail.', ['minutes' => \App\Modules\Polls\Actions\ClosePoll::delayMinutes()]) }}</p>
+                    </div>
+                @endif
                 <div class="space-y-3">
                     <label class="flex items-center gap-3">
                         <input type="hidden" name="allow_maybe" value="0">
