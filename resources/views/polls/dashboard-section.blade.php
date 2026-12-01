@@ -20,7 +20,8 @@
                                 'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
                                 'bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-300' => $poll->isFinalized(),
                                 'bg-brand-50 text-ink dark:bg-brand-900/60' => $poll->isOpen(),
-                            ])>{{ $poll->status->label() }}</span>
+                                'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' => $poll->isClosed(),
+                            ])>{{ $poll->displayStatus()->label() }}</span>
                         </div>
                         <p class="mt-1 text-sm text-zinc-500">{{ trans_choice(':count Teilnahme|:count Teilnahmen', $poll->participants_count, ['count' => $poll->participants_count]) }} · {{ __('erstellt :date', ['date' => DisplayTime::date($poll->created_at ?? now())]) }}</p>
                     </a>
@@ -36,7 +37,7 @@
                 <li>
                     <a href="{{ route('polls.show', $participation->poll) }}" class="card block p-4 transition hover:border-brand-300 hover:shadow-md dark:hover:border-brand-700">
                         <p class="font-semibold break-words">{{ $participation->poll->title }}</p>
-                        <p class="mt-1 text-sm text-zinc-500">{{ __('von :name', ['name' => $participation->poll->organizer_name]) }} · {{ $participation->poll->status->label() }}</p>
+                        <p class="mt-1 text-sm text-zinc-500">{{ __('von :name', ['name' => $participation->poll->organizer_name]) }} · {{ $participation->poll->displayStatus()->label() }}</p>
                     </a>
                 </li>
             @endforeach

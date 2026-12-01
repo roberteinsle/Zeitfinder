@@ -3,15 +3,24 @@
 namespace App\Modules\Polls\Http\Controllers;
 
 use App\Modules\Polls\Models\Poll;
+use App\Modules\Polls\Support\PollResults;
 use App\Support\IcsCalendar;
 use Illuminate\Http\Response;
 
+/**
+ * Calendar file for the final date, or, once voting has ended without a final date,
+ * for the single option with the most votes (not on a tie).
+ */
 class CalendarController
 {
     public function __invoke(Poll $poll): Response
     {
-        $option = $poll->finalOption;
-        abort_if(! $poll->isFinalized() || $option === null, 404);
+        $option = match (true) {
+            $poll->isFinalized() => $poll->finalOption,
+            $poll->isClosed() => (new PollResults($poll))->winner(),
+            default => null,
+        };
+        abort_if($option === null, 404);
 
         $ics = IcsCalendar::event(
             uid: 'poll-'.$poll->public_id.'@'.parse_url((string) config('app.url'), PHP_URL_HOST),

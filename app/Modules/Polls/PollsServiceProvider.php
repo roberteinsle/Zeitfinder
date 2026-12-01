@@ -3,7 +3,9 @@
 namespace App\Modules\Polls;
 
 use App\Models\User;
+use App\Modules\Polls\Actions\CloseExpiredPolls;
 use App\Modules\Polls\Actions\PruneOldPolls;
+use App\Modules\Polls\Actions\SendDueResults;
 use App\Modules\Polls\Enums\PollStatus;
 use App\Modules\Polls\Models\Participant;
 use App\Modules\Polls\Models\Poll;
@@ -11,6 +13,7 @@ use App\Support\Registries\AdminStat;
 use App\Support\Registries\AdminStatRegistry;
 use App\Support\Registries\DashboardSection;
 use App\Support\Registries\DashboardSectionRegistry;
+use App\Support\Registries\HeartbeatRegistry;
 use App\Support\Registries\MaintenanceRegistry;
 use App\Support\Registries\SitemapEntry;
 use App\Support\Registries\SitemapRegistry;
@@ -21,7 +24,7 @@ use Illuminate\Support\ServiceProvider;
 
 class PollsServiceProvider extends ServiceProvider
 {
-    public function boot(DashboardSectionRegistry $dashboard, SitemapRegistry $sitemap, MaintenanceRegistry $maintenance, AdminStatRegistry $stats): void
+    public function boot(DashboardSectionRegistry $dashboard, SitemapRegistry $sitemap, MaintenanceRegistry $maintenance, HeartbeatRegistry $heartbeat, AdminStatRegistry $stats): void
     {
         $this->loadRoutesFrom(__DIR__.'/routes.php');
 
@@ -35,7 +38,8 @@ class PollsServiceProvider extends ServiceProvider
 
         $recent = fn () => now()->subDays(30);
         $stats->register(new AdminStat('polls.open', __('Offene Umfragen'),
-            fn () => Poll::query()->where('status', PollStatus::Open)->count(),
+            fn () => Poll::query()->where('status', PollStatus::Open)
+                ->where(fn ($q) => $q->whereNull('closes_at')->orWhere('closes_at', '>', now()))->count(),
             fn () => __('von :count insgesamt', ['count' => Poll::query()->count()]),
             order: 10));
         $stats->register(new AdminStat('polls.new', __('Neue Umfragen'),
@@ -49,6 +53,10 @@ class PollsServiceProvider extends ServiceProvider
             fn () => __('in den letzten 30 Tagen'), order: 40));
 
         $maintenance->register('polls', fn () => app(PruneOldPolls::class)());
+
+        // Deadlines: close polls once their time is up, then send the results mail after the delay.
+        $heartbeat->register('polls.close_expired', fn () => app(CloseExpiredPolls::class)());
+        $heartbeat->register('polls.send_results', fn () => app(SendDueResults::class)());
 
         // Only the create page is public; polls themselves are never indexed.
         $sitemap->register('polls', fn () => [

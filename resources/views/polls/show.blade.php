@@ -4,6 +4,8 @@
     $participantCount = $poll->participants->count();
     $ranked = array_slice($results->ranked(), 0, 3);
     $hasTie = count($results->bestOptionIds) > 1;
+    $isClosed = $poll->isClosed();
+    $winner = $isClosed ? $results->winner() : null;
 @endphp
 <x-layouts.app :title="$poll->title">
     <x-flash />
@@ -31,6 +33,9 @@
                 @endif
                 <span class="inline-flex items-center gap-1.5"><x-glyph name="users" class="size-4" />{{ trans_choice(':count Teilnahme|:count Teilnahmen', $participantCount, ['count' => $participantCount]) }}</span>
                 <span class="inline-flex items-center gap-1.5"><x-glyph name="calendar" class="size-4" />{{ trans_choice(':count Termin|:count Termine', $poll->options->count(), ['count' => $poll->options->count()]) }}</span>
+                @if ($poll->isOpen() && $poll->closes_at)
+                    <span class="inline-flex items-center gap-1.5" data-deadline><x-glyph name="lock" class="size-4" />{{ __('Abstimmung offen bis :date', ['date' => DisplayTime::dateTime($poll->closes_at)]) }}</span>
+                @endif
             </div>
         </div>
         @if ($canManage)
@@ -50,10 +55,29 @@
             <p class="mt-1 text-lg">{{ $poll->finalOption->timeLabel() }}</p>
             <a href="{{ route('polls.calendar', $poll) }}" class="btn mt-5 bg-night text-white hover:bg-night/85"><x-glyph name="download" class="size-4" />{{ __('In den Kalender') }}</a>
         </section>
-    @elseif ($participantCount > 0 && $results->bestOptionIds !== [])
-        {{-- Best options so far --}}
+    @elseif ($isClosed)
+        {{-- Voting has ended without a final date --}}
+        <section class="mt-8 overflow-hidden rounded-2xl bg-foam p-6 text-night sm:p-8" data-poll-closed>
+            <p class="eyebrow">{{ __('Die Abstimmung ist beendet') }}</p>
+            @if ($winner)
+                <p class="mt-3 text-sm font-medium">{{ __('Die meisten Stimmen hat:') }}</p>
+                <p class="mt-1 font-display text-2xl font-medium sm:text-3xl">{{ DisplayTime::longDate($winner->starts_at) }}</p>
+                <p class="mt-1 text-lg">{{ $winner->timeLabel() }}</p>
+                <p class="mt-3 text-sm text-night/75">{{ __(':name legt den finalen Termin noch fest.', ['name' => $poll->organizer_name]) }}</p>
+                <a href="{{ route('polls.calendar', $poll) }}" class="btn mt-5 bg-night text-white hover:bg-night/85"><x-glyph name="download" class="size-4" />{{ __('In den Kalender') }}</a>
+            @elseif ($hasTie)
+                <p class="mt-3 font-display text-xl font-medium sm:text-2xl">{{ __('Gleichstand') }}</p>
+                <p class="mt-1">{{ __('Mehrere Termine haben gleich viele Stimmen. :name entscheidet, welcher es wird.', ['name' => $poll->organizer_name]) }}</p>
+            @else
+                <p class="mt-3">{{ __('Für keinen der vorgeschlagenen Termine gab es eine Zusage.') }}</p>
+            @endif
+        </section>
+    @endif
+
+    @if (! $poll->isFinalized() && $participantCount > 0 && $results->bestOptionIds !== [])
+        {{-- Best options (so far) --}}
         <section class="mt-8">
-            <h2 class="text-sm font-medium tracking-wide text-zinc-500 uppercase">{{ __('Passt bisher am besten') }}</h2>
+            <h2 class="text-sm font-medium tracking-wide text-zinc-500 uppercase">{{ $isClosed ? __('Ergebnis') : __('Passt bisher am besten') }}</h2>
             <div class="mt-3 grid gap-3 sm:grid-cols-3">
                 @foreach ($ranked as $option)
                     @php

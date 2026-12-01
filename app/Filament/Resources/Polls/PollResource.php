@@ -61,7 +61,11 @@ class PollResource extends Resource
                 TextColumn::make('organizer_email')->label(__('E-Mail'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')->label(__('Status'))->badge()
                     ->formatStateUsing(fn (PollStatus $state) => $state->label())
-                    ->color(fn (PollStatus $state) => $state === PollStatus::Finalized ? 'success' : 'primary'),
+                    ->color(fn (PollStatus $state) => match ($state) {
+                        PollStatus::Finalized => 'success',
+                        PollStatus::Closed => 'gray',
+                        PollStatus::Open => 'primary',
+                    }),
                 TextColumn::make('options_count')->label(__('Termine'))->sortable(),
                 TextColumn::make('participants_count')->label(__('Teilnahmen'))->sortable(),
                 TextColumn::make('created_at')->label(__('Erstellt'))->dateTime('d.m.Y H:i', 'Europe/Berlin')->sortable(),
@@ -69,6 +73,7 @@ class PollResource extends Resource
             ->filters([
                 SelectFilter::make('status')->label(__('Status'))->options([
                     PollStatus::Open->value => PollStatus::Open->label(),
+                    PollStatus::Closed->value => PollStatus::Closed->label(),
                     PollStatus::Finalized->value => PollStatus::Finalized->label(),
                 ]),
             ])

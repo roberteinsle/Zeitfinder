@@ -5,13 +5,21 @@ namespace App\Modules\Notifications;
 use App\Models\ActivityLog;
 use App\Modules\Notifications\Mail\FinalDateMail;
 use App\Modules\Notifications\Mail\NewVoteMail;
+use App\Modules\Notifications\Mail\PollClosedMail;
 use App\Modules\Notifications\Mail\PollCreatedMail;
+use App\Modules\Notifications\Mail\PollResultsMail;
 use App\Modules\Notifications\Mail\VoteReceiptMail;
 use App\Modules\Notifications\Support\SafeMailer;
 use App\Modules\Polls\Events\DuplicateVoteAttempted;
 use App\Modules\Polls\Events\ParticipantVoted;
+use App\Modules\Polls\Events\PollClosed;
 use App\Modules\Polls\Events\PollCreated;
 use App\Modules\Polls\Events\PollFinalized;
+use App\Modules\Polls\Events\PollResultsDue;
+use App\Modules\Polls\Models\Poll;
+use App\Modules\Polls\Models\PollOption;
+use App\Modules\Polls\Support\PollResults;
+use App\Support\CalendarLinks;
 use App\Support\IcsCalendar;
 use App\Support\Registries\AdminStat;
 use App\Support\Registries\AdminStatRegistry;
@@ -81,7 +89,78 @@ class NotificationsServiceProvider extends ServiceProvider
             $poll = $event->poll;
             $option = $event->option;
             $pollUrl = route('polls.show', $poll);
-            $ics = IcsCalendar::event(
+            $calendar = $this->calendarFor($poll, $option);
+
+            // Participants without an address see the final date on the poll page only.
+            $mails = [];
+            foreach ($this->recipients($poll) as $email) {
+                $mails[$email] = new FinalDateMail($poll, $option, $pollUrl, $calendar['ics'], $calendar['links'], $calendar['url']);
+            }
+
+            $this->mailer()->sendLater($mails, 'poll.finalized', $poll->id);
+        });
+
+        // Closed at the deadline: tell the organizer at once, so they can fix the date before
+        // the results mail goes out. Closed by hand, the results mail follows immediately.
+        $events->listen(PollClosed::class, function (PollClosed $event) {
+            $poll = $event->poll;
+            $due = $poll->results_mail_due_at;
+            if (! $event->automatic || $due === null || ! $due->isFuture()) {
+                return;
+            }
+
+            $this->mailer()->sendLater([
+                $poll->organizer_email => new PollClosedMail($poll, new PollResults($poll), route('polls.manage', $poll), $due),
+            ], 'poll.closed', $poll->id);
+        });
+
+        $events->listen(PollResultsDue::class, function (PollResultsDue $event) {
+            $poll = $event->poll;
+            $results = new PollResults($poll);
+            $winner = $results->winner();
+            $calendar = $winner !== null ? $this->calendarFor($poll, $winner) : null;
+            $pollUrl = route('polls.show', $poll);
+
+            // Participants without an address see the result on the poll page only.
+            $mails = [];
+            foreach ($this->recipients($poll) as $email) {
+                $forOrganizer = $email === $poll->organizer_email;
+                $mails[$email] = new PollResultsMail(
+                    $poll,
+                    $results,
+                    $pollUrl,
+                    forOrganizer: $forOrganizer,
+                    manageUrl: $forOrganizer ? route('polls.manage', $poll) : null,
+                    calendar: $calendar !== null ? $calendar['links'] : null,
+                    icsUrl: $calendar !== null ? $calendar['url'] : null,
+                    ics: $calendar !== null ? $calendar['ics'] : null,
+                );
+            }
+
+            $this->mailer()->sendLater($mails, 'poll.results', $poll->id);
+        });
+    }
+
+    /**
+     * Everybody with an address plus the organizer, each once.
+     *
+     * @return list<string>
+     */
+    private function recipients(Poll $poll): array
+    {
+        return $poll->participants()->whereNotNull('email')->pluck('email')
+            ->push($poll->organizer_email)->unique()->values()->all();
+    }
+
+    /**
+     * @return array{ics: string, links: array{google: string, outlook: string, office365: string}, url: string}
+     */
+    private function calendarFor(Poll $poll, PollOption $option): array
+    {
+        $pollUrl = route('polls.show', $poll);
+
+        return [
+            'ics' => IcsCalendar::event(
                 uid: 'poll-'.$poll->public_id.'@'.parse_url((string) config('app.url'), PHP_URL_HOST),
                 summary: $poll->title,
                 start: $option->starts_at,
@@ -90,17 +169,18 @@ class NotificationsServiceProvider extends ServiceProvider
                 description: $poll->description,
                 location: $poll->location,
                 url: $pollUrl,
-            );
-
-            // Participants without an address see the final date on the poll page only.
-            $recipients = $poll->participants()->whereNotNull('email')->pluck('email')->push($poll->organizer_email)->unique();
-            $mails = [];
-            foreach ($recipients as $email) {
-                $mails[$email] = new FinalDateMail($poll, $option, $pollUrl, $ics);
-            }
-
-            $this->mailer()->sendLater($mails, 'poll.finalized', $poll->id);
-        });
+            ),
+            'links' => CalendarLinks::for(
+                summary: $poll->title,
+                start: $option->starts_at,
+                end: $option->ends_at,
+                allDay: $option->all_day,
+                description: $poll->description,
+                location: $poll->location,
+                url: $pollUrl,
+            ),
+            'url' => route('polls.calendar', $poll),
+        ];
     }
 
     private function mailer(): SafeMailer

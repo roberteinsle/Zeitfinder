@@ -12,7 +12,7 @@ The shared standards above apply in full. This file only lists what is added or 
 - UI language: German. Documentation (`handbuch/`, wiki, README, this file): **English**.
 - Reachability: public; admin area `/admin` behind Cloudflare Access.
 - Deploy: automatic via webhook (`AUTO_DEPLOY=true`) for pushes to the default branch.
-- Queue and scheduler: none (`QUEUE_CONNECTION=sync`); mails are sent after the response via `defer()`. Daily clean-up is triggered by the health check `/up` (`App\Support\Maintenance`).
+- Queue and scheduler: none (`QUEUE_CONNECTION=sync`); mails are sent after the response via `defer()`. The health check `/up` triggers the daily clean-up (`App\Support\Maintenance`) and the minute heartbeat (`App\Support\Heartbeat`: poll deadlines, due results mails).
 
 ## Commands
 
@@ -22,6 +22,7 @@ vendor/bin/pest            # tests (PostgreSQL, database app_test)
 vendor/bin/pint            # code style
 vendor/bin/phpstan analyse # static analysis
 php artisan zeitfinder:maintenance # delete outdated data now
+php artisan zeitfinder:heartbeat   # close polls past their deadline, send due results mails now
 php artisan zeitfinder:reset-passkeys <email>   # emergency: remove all passkeys of an account
 python3 scripts/build-wiki.py ../Zeitfinder.wiki # regenerate the wiki from handbuch/
 ```
@@ -32,15 +33,16 @@ Slash commands: `/login-audit` checks and hardens the login flow.
 
 - Modules in `app/Modules/{Accounts,Polls,Notifications,Seo,Legal}`, each with a service provider (registered in `bootstrap/providers.php`) and its own `routes.php`. Business logic in `Actions/`.
 - Modules interact **only** through registries in `app/Support/Registries`:
-  - `DomainEventRegistry` – Polls publishes `PollCreated`, `ParticipantVoted`, `DuplicateVoteAttempted`, `PollFinalized`; Notifications listens. Polls must never send mail itself.
+  - `DomainEventRegistry` – Polls publishes `PollCreated`, `ParticipantVoted`, `DuplicateVoteAttempted`, `PollClosed`, `PollResultsDue`, `PollFinalized`; Notifications listens. Polls must never send mail itself.
   - `AuthMethodRegistry` – login methods on `/anmelden`.
   - `DashboardSectionRegistry` – sections on `/konto`.
   - `PageHeadRegistry` – `<head>` partials of the public layout (Seo renders title, description, canonical, Open Graph, JSON-LD).
   - `SitemapRegistry` – public, indexable pages; feeds `sitemap.xml`, `llms.txt` and IndexNow. A new public page registers itself here and sets `robots="index,follow"`.
   - `FooterLinkRegistry` – footer links (Legal: imprint, privacy notice).
   - `MaintenanceRegistry` – daily clean-up tasks; a module that stores personal data registers its deletion here.
+  - `HeartbeatRegistry` – tasks that run about once a minute (closing polls at `closes_at`, sending due results mails). Tasks must be idempotent and claim work atomically.
   - `AdminStatRegistry` – key figures on the admin dashboard (totals only).
-- Shared kernel: `app/Models/User`, `ActivityLog`, `app/Support/*` (`Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `DisplayTime`, `IcsCalendar`, `ActivityLogger`, `MailDelivery`, `Maintenance`).
+- Shared kernel: `app/Models/User`, `ActivityLog`, `app/Support/*` (`Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `DisplayTime`, `IcsCalendar`, `ActivityLogger`, `MailDelivery`, `Maintenance`, `Heartbeat`, `CalendarLinks`).
 - Admin: Filament panel `admin` in `app/Filament`, policies in `app/Policies` (registered in `AppServiceProvider`). Panel requires `is_admin` **and** a passkey-verified session (`EnsurePasskeySession`, flag set by a `PasskeyVerified` listener; magic-link/password sign-ins clear it).
 - Organizer and participant rights without account: encrypted cookies `zf_manage` / `zf_votes` via `Polls\Support\PollAccess`.
 
@@ -58,6 +60,8 @@ Rules that are easy to break:
 - The Docker build runs Composer with `--no-scripts`, so anything normally done by composer scripts (e.g. `filament:assets`) must be an explicit step in the `Dockerfile`; CI checks that Filament's assets are in the image.
 - The footer credit (`<x-credit>`) holds personal data: values come only from `CREDIT_NAME`, `CREDIT_URL`, `CREDIT_PLACE`, never from the repository.
 - Poll pages (`/u/…`) are private: routes below `/u/` belong in the group with `KeepOutCrawlers` (403 for known crawlers, `X-Robots-Tag`). The crawler list is `App\Support\Crawlers` (also used by `robots.txt`).
+- Use `Poll::isOpen()` / `isClosed()` / `displayStatus()`, not `status` alone: an open poll past `closes_at` is already closed for voting before the heartbeat updates its status.
+- Mail templates are Markdown mails; own components live in `resources/views/vendor/mail/html` **and** `text` (both are needed). HTML inside Markdown must not contain blank or whitespace-only lines, or the Markdown parser breaks it up.
 - `participants.email` is nullable: polls with `require_email = false` accept votes with just a name. Every listener that mails participants must skip `NULL` addresses, and the duplicate check for such votes is by name (`SubmitVote`), never by IP or fingerprint.
 - Participant email addresses are never shown to anybody, including the organizer (UI and privacy page promise this); do not add them to views, mails to others, exports or calendar files.
 - The privacy notice (`resources/views/legal/privacy.blade.php`) must match the code: adapt it when a feature changes which personal data is stored, shown, passed on or how long it is kept. The footer must stay visible on phones (imprint must always be reachable). Operator, hoster and provider details belong into the database, never into the repository.

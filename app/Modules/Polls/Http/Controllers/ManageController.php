@@ -2,6 +2,7 @@
 
 namespace App\Modules\Polls\Http\Controllers;
 
+use App\Modules\Polls\Actions\ClosePoll;
 use App\Modules\Polls\Actions\DeletePoll;
 use App\Modules\Polls\Actions\FinalizePoll;
 use App\Modules\Polls\Actions\RemoveParticipant;
@@ -10,6 +11,7 @@ use App\Modules\Polls\Actions\UpdatePoll;
 use App\Modules\Polls\Models\Participant;
 use App\Modules\Polls\Models\Poll;
 use App\Modules\Polls\Models\PollOption;
+use App\Modules\Polls\Support\DeadlineInput;
 use App\Modules\Polls\Support\OptionInput;
 use App\Modules\Polls\Support\PollAccess;
 use App\Modules\Polls\Support\PollResults;
@@ -53,6 +55,7 @@ class ManageController
             'allow_maybe' => ['boolean'],
             'notify_on_vote' => ['boolean'],
             'require_email' => ['boolean'],
+            'closes_at' => DeadlineInput::rules(DeadlineInput::value($poll->closes_at)),
             'remove_options' => ['nullable', 'array'],
             'remove_options.*' => ['integer'],
             ...OptionInput::rules('new_options', required: false),
@@ -79,6 +82,24 @@ class ManageController
         $status = $poll->participants()->whereNull('email')->exists()
             ? __('Der Termin steht fest. Teilnehmende mit E-Mail-Adresse werden benachrichtigt; alle anderen sehen ihn auf der Umfrageseite.')
             : __('Der Termin steht fest. Alle Teilnehmenden werden per E-Mail benachrichtigt.');
+
+        return redirect()->route('polls.manage', $poll)->with('status', $status);
+    }
+
+    /**
+     * Ends the voting by hand; everybody with an address gets the result right away.
+     */
+    public function close(Request $request, Poll $poll, ClosePoll $close): RedirectResponse
+    {
+        $this->authorize($request, $poll);
+
+        if (! $close($poll)) {
+            return redirect()->route('polls.manage', $poll)->with('status', __('Die Abstimmung ist bereits beendet.'));
+        }
+
+        $status = $poll->participants()->whereNull('email')->exists()
+            ? __('Die Abstimmung ist beendet. Teilnehmende mit E-Mail-Adresse bekommen das Ergebnis per E-Mail; alle anderen sehen es auf der Umfrageseite.')
+            : __('Die Abstimmung ist beendet. Alle Teilnehmenden bekommen das Ergebnis per E-Mail.');
 
         return redirect()->route('polls.manage', $poll)->with('status', $status);
     }

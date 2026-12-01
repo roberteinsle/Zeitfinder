@@ -18,6 +18,7 @@ All environment-specific values come from Coolify environment variables. Only `.
 | `DB_*` | PostgreSQL (separate Coolify resource, reached via the `coolify` network). |
 | `MAIL_*` | SMTP for magic links and notifications. `MAIL_FROM_ADDRESS` must be set. |
 | `PASSKEYS_USER_HANDLE_SECRET` | Optional; defaults to `APP_KEY`. |
+| `RESULTS_MAIL_DELAY_MINUTES` | Optional, default `60`. Minutes between a poll closing at its deadline and the results email to all participants. In between the organizer can fix the final date. `0` sends the results with the next heartbeat. Closing by hand always sends at once. |
 
 `APP_DEBUG` is always `false` in production.
 
@@ -28,6 +29,11 @@ GitHub Actions runs tests (PostgreSQL), Pint, Larastan, `composer audit`, `npm a
 The deploy webhook is triggered for pushes to the repository's default branch when the repository variable `AUTO_DEPLOY=true` and the secrets `COOLIFY_WEBHOOK` and `COOLIFY_TOKEN` are set.
 
 There is no queue worker: emails are sent right after the response (`defer()`), so pages stay fast. A failed mail is logged and recorded in the activity log, but never undoes the action.
+
+There is no scheduler container either. The container health check (`/up`, every 30 seconds) triggers two things after its response:
+
+- the **daily clean-up** (`App\Support\Maintenance`, about once a day; `php artisan zeitfinder:maintenance` runs it now),
+- the **heartbeat** (`App\Support\Heartbeat`, about once a minute): closes polls whose deadline has passed and sends due results emails. `php artisan zeitfinder:heartbeat` runs it now. Votes are refused from the deadline on regardless of the heartbeat; it only adds the emails. If the container was down for a while, the next heartbeat catches up.
 
 ## Logs and errors
 

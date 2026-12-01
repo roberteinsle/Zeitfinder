@@ -12,12 +12,14 @@ use App\Policies\LegalSettingPolicy;
 use App\Policies\PollPolicy;
 use App\Policies\SeoSettingPolicy;
 use App\Policies\UserPolicy;
+use App\Support\Heartbeat;
 use App\Support\Maintenance;
 use App\Support\Registries\AdminStatRegistry;
 use App\Support\Registries\AuthMethodRegistry;
 use App\Support\Registries\DashboardSectionRegistry;
 use App\Support\Registries\DomainEventRegistry;
 use App\Support\Registries\FooterLinkRegistry;
+use App\Support\Registries\HeartbeatRegistry;
 use App\Support\Registries\MaintenanceRegistry;
 use App\Support\Registries\PageHeadRegistry;
 use App\Support\Registries\SitemapEntry;
@@ -46,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SitemapRegistry::class);
         $this->app->singleton(FooterLinkRegistry::class);
         $this->app->singleton(MaintenanceRegistry::class);
+        $this->app->singleton(HeartbeatRegistry::class);
         $this->app->singleton(AdminStatRegistry::class);
     }
 
@@ -74,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
             ->where('created_at', '<', now()->subMonthsNoOverflow((int) config('zeitfinder.retention_months')))
             ->delete());
         Event::listen(DiagnosingHealth::class, fn () => app(Maintenance::class)->runIfDue());
+        Event::listen(DiagnosingHealth::class, fn () => app(Heartbeat::class)->runIfDue());
 
         Carbon::setLocale('de');
         CarbonImmutable::setLocale('de');
