@@ -8,6 +8,7 @@ use App\Modules\Polls\Actions\SubmitVote;
 use App\Modules\Polls\Models\Participant;
 use App\Modules\Polls\Models\Poll;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(fn () => Mail::fake());
 
@@ -98,7 +99,7 @@ it('refuses a missing address in the action too when the poll requires one', fun
     [$poll] = createPoll();
 
     expect(fn () => app(SubmitVote::class)->create($poll, 'Max', null, []))
-        ->toThrow(Illuminate\Validation\ValidationException::class);
+        ->toThrow(ValidationException::class);
 });
 
 it('accepts a vote without email, sends no mail and shows the edit link once', function () {
