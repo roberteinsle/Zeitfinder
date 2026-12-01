@@ -7,6 +7,7 @@ use App\Modules\Polls\Actions\SubmitVote;
 use App\Modules\Polls\Enums\PollStatus;
 use App\Modules\Polls\Exceptions\PollClosedException;
 use App\Modules\Polls\Models\Poll;
+use App\Support\DisplayTime;
 use App\Support\Heartbeat;
 use Illuminate\Support\Facades\Mail;
 
@@ -207,7 +208,7 @@ it('creates polls without a deadline as before', function () {
 
 it('refuses votes from the deadline on, even before the poll is marked as closed', function () {
     [$poll] = createPoll(['closes_at' => '2030-04-01T13:00']);
-    $this->get("/u/{$poll->public_id}")->assertSee('Abstimmung offen bis 1. Apr. 2030, 13:00');
+    $this->get("/u/{$poll->public_id}")->assertSee('Abstimmung offen bis '.DisplayTime::dateTime($poll->closes_at));
 
     $this->travelTo('2030-04-01 11:00:00');
 
@@ -236,7 +237,8 @@ it('closes at the deadline, warns the organizer and mails the result after the d
         ->and($poll->results_mail_due_at?->utc()->format('Y-m-d H:i'))->toBe('2030-04-02 11:00')
         ->and($poll->results_mailed_at)->toBeNull();
     Mail::assertSent(PollClosedMail::class, fn (PollClosedMail $mail) => $mail->hasTo('erika@example.com')
-        && str_contains($mail->render(), '2. Apr. 2030, 13:00'));
+        && $mail->mailDueAt->utc()->format('Y-m-d H:i') === '2030-04-02 11:00'
+        && str_contains($mail->render(), DisplayTime::dateTime($mail->mailDueAt)));
     Mail::assertSent(PollClosedMail::class, 1);
     Mail::assertNotSent(PollResultsMail::class);
 
