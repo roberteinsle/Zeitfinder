@@ -51,7 +51,7 @@
                                     </span>
                                 </span>
                                 @if ($results->isBest($option))
-                                    <span class="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-ink dark:bg-brand-900">★ {{ __('Top') }}</span>
+                                    <span class="shrink-0 rounded-full bg-night px-2.5 py-1 text-xs font-semibold text-white">★ {{ count($results->bestOptionIds) > 1 ? __('Gleichstand') : __('Meiste Stimmen') }}</span>
                                 @endif
                             </label>
                         @endforeach

@@ -44,7 +44,7 @@ Signed-in users always vote with their account email, also in such polls. Rate l
 
 ## The overview
 
-- **Passt bisher am besten** shows the top options. Ranking: most *Yes*, then most *If need be*, then fewest *No*. Ties are all marked as best.
+- **Passt bisher am besten** shows the top options. Ranking: most *Yes*, then most *If need be*, then fewest *No*. The leading option is shown as a filled card with the badge *Meiste Stimmen*; on a tie, every leading option gets the filled card and the badge *Gleichstand*.
 - The table shows every participant's answers with totals; the best column is highlighted. On phones the table scrolls sideways with the name column fixed.
 
 ## Managing a poll (organizer)

@@ -199,3 +199,42 @@ it('rate limits voting', function () {
 
     $this->post("/u/{$poll->public_id}/antwort", ['name' => 'X', 'email' => 'y@example.com'])->assertStatus(429);
 });
+
+it('highlights the option with the most votes', function () {
+    [$poll] = createPoll();
+
+    foreach (['anna', 'ben'] as $name) {
+        $this->post("/u/{$poll->public_id}/antwort", [
+            'name' => ucfirst($name),
+            'email' => "{$name}@example.com",
+            'answers' => answersFor($poll, ['yes', 'no', 'no']),
+        ]);
+    }
+    $this->post("/u/{$poll->public_id}/antwort", [
+        'name' => 'Clara',
+        'email' => 'clara@example.com',
+        'answers' => answersFor($poll, ['no', 'yes', 'no']),
+    ]);
+
+    $this->get("/u/{$poll->public_id}")->assertOk()
+        ->assertSee('Meiste Stimmen')
+        ->assertDontSee('Gleichstand')
+        ->assertSee('data-best-option', false);
+});
+
+it('marks every leading option as a tie when votes are equal', function () {
+    [$poll] = createPoll();
+
+    $this->post("/u/{$poll->public_id}/antwort", [
+        'name' => 'Anna',
+        'email' => 'anna@example.com',
+        'answers' => answersFor($poll, ['yes', 'yes', 'no']),
+    ]);
+
+    $html = $this->get("/u/{$poll->public_id}")->assertOk()
+        ->assertSee('Gleichstand')
+        ->assertDontSee('Meiste Stimmen')
+        ->getContent();
+
+    expect(substr_count($html, 'data-best-option'))->toBe(2);
+});

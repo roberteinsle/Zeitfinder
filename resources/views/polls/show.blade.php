@@ -3,6 +3,7 @@
     use App\Support\DisplayTime;
     $participantCount = $poll->participants->count();
     $ranked = array_slice($results->ranked(), 0, 3);
+    $hasTie = count($results->bestOptionIds) > 1;
 @endphp
 <x-layouts.app :title="$poll->title">
     <x-flash />
@@ -55,29 +56,44 @@
             <h2 class="text-sm font-medium tracking-wide text-zinc-500 uppercase">{{ __('Passt bisher am besten') }}</h2>
             <div class="mt-3 grid gap-3 sm:grid-cols-3">
                 @foreach ($ranked as $option)
-                    @php $c = $results->counts[$option->id]; @endphp
-                    <div @class(['card p-4', 'ring-2 ring-ink' => $results->isBest($option)])>
+                    @php
+                        $c = $results->counts[$option->id];
+                        $best = $results->isBest($option);
+                        $yesW = $participantCount ? round($c['yes'] / $participantCount * 100, 1) : 0;
+                        $maybeW = $participantCount ? round($c['maybe'] / $participantCount * 100, 1) : 0;
+                    @endphp
+                    <div @class([
+                        'rounded-2xl p-4',
+                        'border-2 border-night bg-foam text-night' => $best,
+                        'card' => ! $best,
+                    ]) @if ($best) data-best-option @endif>
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <p class="font-semibold">{{ DisplayTime::weekday($option->starts_at) }}, {{ DisplayTime::date($option->starts_at) }}</p>
-                                <p class="text-sm text-zinc-500">{{ $option->timeLabel() }}</p>
+                                <p @class(['font-semibold', 'text-lg' => $best])>{{ DisplayTime::weekday($option->starts_at) }}, {{ DisplayTime::date($option->starts_at) }}</p>
+                                <p @class(['text-sm', 'text-night/75' => $best, 'text-zinc-500' => ! $best])>{{ $option->timeLabel() }}</p>
                             </div>
-                            @if ($results->isBest($option))
-                                <span class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-ink dark:bg-brand-900/60"><x-glyph name="star" class="size-3.5" />{{ __('Top') }}</span>
+                            @if ($best)
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-night px-2.5 py-1 text-xs font-semibold text-white"><x-glyph name="star" class="size-3.5" />{{ $hasTie ? __('Gleichstand') : __('Meiste Stimmen') }}</span>
                             @endif
                         </div>
-                        @php $yesW = $participantCount ? round($c['yes'] / $participantCount * 100, 1) : 0; @endphp
-                        @php $maybeW = $participantCount ? round($c['maybe'] / $participantCount * 100, 1) : 0; @endphp
                         <svg class="mt-3 h-2 w-full overflow-hidden rounded-full" viewBox="0 0 100 2" preserveAspectRatio="none" role="img" aria-label="{{ __(':percent % können', ['percent' => $results->availability($option->id)]) }}">
-                            <rect width="100" height="2" class="fill-zinc-100 dark:fill-zinc-800" />
+                            <rect width="100" height="2" @class(['fill-white' => $best, 'fill-zinc-100 dark:fill-zinc-800' => ! $best]) />
                             <rect width="{{ $yesW }}" height="2" class="fill-success-500" />
                             <rect x="{{ $yesW }}" width="{{ $maybeW }}" height="2" class="fill-maybe-400" />
                         </svg>
-                        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                            <span class="font-medium text-success-600 dark:text-success-400">{{ $c['yes'] }} {{ __('Ja') }}</span>
-                            @if ($poll->allow_maybe) · <span class="text-maybe-600 dark:text-maybe-400">{{ $c['maybe'] }} {{ __('wenn nötig') }}</span>@endif
-                            · {{ $c['no'] }} {{ __('Nein') }}
-                        </p>
+                        @if ($best)
+                            <p class="mt-2 text-sm text-night/80">
+                                <span class="font-semibold text-success-700">{{ $c['yes'] }} {{ __('Ja') }}</span>
+                                @if ($poll->allow_maybe) · <span class="text-maybe-700">{{ $c['maybe'] }} {{ __('wenn nötig') }}</span>@endif
+                                · {{ $c['no'] }} {{ __('Nein') }}
+                            </p>
+                        @else
+                            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                                <span class="font-medium text-success-600 dark:text-success-400">{{ $c['yes'] }} {{ __('Ja') }}</span>
+                                @if ($poll->allow_maybe) · <span class="text-maybe-600 dark:text-maybe-400">{{ $c['maybe'] }} {{ __('wenn nötig') }}</span>@endif
+                                · {{ $c['no'] }} {{ __('Nein') }}
+                            </p>
+                        @endif
                     </div>
                 @endforeach
             </div>
