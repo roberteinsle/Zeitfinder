@@ -30,7 +30,7 @@ final class UpdatePoll
             ]);
             // The deadline can only be changed while voting is open; a closed poll is reopened first.
             if ($poll->status === PollStatus::Open && array_key_exists('closes_at', $data)) {
-                $poll->closes_at = DeadlineInput::parse($data['closes_at']);
+                $poll->fill(['closes_at' => DeadlineInput::parse($data['closes_at'])]);
             }
             $poll->save();
 
