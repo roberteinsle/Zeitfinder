@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * @property int $poll_id
  * @property int|null $user_id
  * @property string $name
- * @property string $email
+ * @property string|null $email null when the poll allows voting without an address
  * @property string $edit_token_hash
  * @property Carbon|null $created_at
  * @property-read Poll $poll

@@ -13,7 +13,7 @@ final class UpdatePoll
     public function __construct(private readonly ActivityLogger $activity) {}
 
     /**
-     * @param  array{title: string, description?: string|null, location?: string|null, allow_maybe?: bool, notify_on_vote?: bool, new_options?: array<int, array{date: string, start?: string|null, end?: string|null}>|null, remove_options?: list<int>|null}  $data
+     * @param  array{title: string, description?: string|null, location?: string|null, allow_maybe?: bool, notify_on_vote?: bool, require_email?: bool, new_options?: array<int, array{date: string, start?: string|null, end?: string|null}>|null, remove_options?: list<int>|null}  $data
      */
     public function __invoke(Poll $poll, array $data): void
     {
@@ -24,6 +24,7 @@ final class UpdatePoll
                 'location' => $data['location'] ?? null,
                 'allow_maybe' => $data['allow_maybe'] ?? false,
                 'notify_on_vote' => $data['notify_on_vote'] ?? false,
+                'require_email' => $data['require_email'] ?? true,
             ])->save();
 
             $remove = array_map('intval', $data['remove_options'] ?? []);

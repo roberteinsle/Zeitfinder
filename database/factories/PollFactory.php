@@ -22,6 +22,7 @@ class PollFactory extends Factory
             'organizer_email' => 'erika@example.com',
             'allow_maybe' => true,
             'notify_on_vote' => false,
+            'require_email' => true,
         ];
     }
 

@@ -10,6 +10,7 @@
         <h2 class="{{ $h2 }}">{{ __('Was passiert mit meiner E-Mail-Adresse?') }}</h2>
         <p>{{ __('Wenn du abstimmst, sehen weder die Organisierenden noch andere Teilnehmende deine E-Mail-Adresse. Sichtbar sind nur dein Name und deine Antworten. Technischen Zugriff auf die gespeicherten Adressen haben nur der Betreiber dieser Website und die unten genannten Dienstleister in seinem Auftrag.') }}</p>
         <p>{{ __('Die Adresse wird nur genutzt, um doppelte Abstimmungen zu verhindern, dir einen Link zum Ändern deiner Antwort zu schicken und dich über den festgelegten Termin zu informieren.') }}</p>
+        <p>{{ __('Organisierende können für ihre Umfrage festlegen, dass die E-Mail-Adresse beim Abstimmen freiwillig ist. Stimmst du dort ohne Adresse ab, speichern wir nur deinen Namen und deine Antworten. Du bekommst dann keine E-Mails, und deine Antwort lässt sich nur in diesem Browser oder über den Link ändern, den wir dir nach dem Abstimmen einmal anzeigen.') }}</p>
 
         @if ($legal->hasOperator())
             <h2 class="{{ $h2 }}">{{ __('Verantwortlich') }}</h2>
@@ -19,7 +20,7 @@
         <h2 class="{{ $h2 }}">{{ __('Welche Daten werden verarbeitet?') }}</h2>
         <ul class="list-disc space-y-2 pl-5">
             <li>{{ __('Umfragen: Titel, Beschreibung, Ort und Termine, Name und E-Mail-Adresse der organisierenden Person.') }}</li>
-            <li>{{ __('Abstimmungen: Name, E-Mail-Adresse und Antworten der Teilnehmenden. Name und Antworten sind für alle sichtbar, die den Link zur Umfrage haben.') }}</li>
+            <li>{{ __('Abstimmungen: Name, E-Mail-Adresse (in Umfragen, in denen sie freiwillig ist, nur wenn angegeben) und Antworten der Teilnehmenden. Name und Antworten sind für alle sichtbar, die den Link zur Umfrage haben.') }}</li>
             <li>{{ __('Konten (freiwillig): Name, E-Mail-Adresse, Zeitpunkt der letzten Anmeldung, Passkeys sowie gegebenenfalls ein Passwort (nur als nicht umkehrbarer Hash) und ein verschlüsselter Zwei-Faktor-Schlüssel.') }}</li>
             <li>{{ __('Anmeldelinks: die E-Mail-Adresse, an die ein Link angefordert wurde.') }}</li>
             <li>{{ __('Aktivitätsprotokoll: Änderungen an Umfragen, Abstimmungen und Konten mit Zeitpunkt, IP-Adresse und gegebenenfalls Name oder E-Mail-Adresse, um Fehler und Missbrauch aufzuklären.') }}</li>
@@ -28,7 +29,7 @@
 
         <h2 class="{{ $h2 }}">{{ __('Zwecke und Rechtsgrundlagen') }}</h2>
         <p>{{ __('Umfragen, Abstimmungen, Konten und die dazugehörigen E-Mails verarbeiten wir, um den gewünschten Dienst bereitzustellen (Art. 6 Abs. 1 Buchst. b DSGVO). Protokolle dienen dem sicheren Betrieb und der Abwehr von Missbrauch; das ist unser berechtigtes Interesse (Art. 6 Abs. 1 Buchst. f DSGVO).') }}</p>
-        <p>{{ __('Du bist nicht verpflichtet, Daten anzugeben. Ohne Name und E-Mail-Adresse kannst du aber nicht abstimmen und keine Umfrage anlegen. Eine automatisierte Entscheidungsfindung oder Profilbildung findet nicht statt.') }}</p>
+        <p>{{ __('Du bist nicht verpflichtet, Daten anzugeben. Ohne Namen kannst du aber nicht abstimmen und ohne Name und E-Mail-Adresse keine Umfrage anlegen. Die E-Mail-Adresse ist beim Abstimmen Pflicht, außer die organisierende Person hat sie für ihre Umfrage freigestellt. Eine automatisierte Entscheidungsfindung oder Profilbildung findet nicht statt.') }}</p>
 
         @if ($legal->hosting_provider || $legal->processors)
             <h2 class="{{ $h2 }}">{{ __('Wer bekommt die Daten?') }}</h2>

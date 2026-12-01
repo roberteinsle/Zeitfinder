@@ -39,11 +39,13 @@ class PollController
             'organizer_email' => EmailAddress::rules(),
             'allow_maybe' => ['boolean'],
             'notify_on_vote' => ['boolean'],
+            'require_email' => ['boolean'],
             ...OptionInput::rules('options'),
         ]);
 
         $validated['allow_maybe'] = $request->boolean('allow_maybe');
         $validated['notify_on_vote'] = $request->boolean('notify_on_vote');
+        $validated['require_email'] = $request->boolean('require_email', true);
 
         [$poll, $adminToken] = $createPoll($validated, $user);
         $access->grantManage($request, $poll);
