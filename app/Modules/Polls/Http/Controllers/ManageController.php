@@ -52,12 +52,14 @@ class ManageController
             'location' => ['nullable', 'string', 'max:200'],
             'allow_maybe' => ['boolean'],
             'notify_on_vote' => ['boolean'],
+            'require_email' => ['boolean'],
             'remove_options' => ['nullable', 'array'],
             'remove_options.*' => ['integer'],
             ...OptionInput::rules('new_options', required: false),
         ]);
         $validated['allow_maybe'] = $request->boolean('allow_maybe');
         $validated['notify_on_vote'] = $request->boolean('notify_on_vote');
+        $validated['require_email'] = $request->boolean('require_email', true);
 
         $update($poll, $validated);
 
@@ -74,8 +76,11 @@ class ManageController
 
         $finalize($poll, $option);
 
-        return redirect()->route('polls.manage', $poll)
-            ->with('status', __('Der Termin steht fest. Alle Teilnehmenden werden per E-Mail benachrichtigt.'));
+        $status = $poll->participants()->whereNull('email')->exists()
+            ? __('Der Termin steht fest. Teilnehmende mit E-Mail-Adresse werden benachrichtigt; alle anderen sehen ihn auf der Umfrageseite.')
+            : __('Der Termin steht fest. Alle Teilnehmenden werden per E-Mail benachrichtigt.');
+
+        return redirect()->route('polls.manage', $poll)->with('status', $status);
     }
 
     public function reopen(Request $request, Poll $poll, ReopenPoll $reopen): RedirectResponse

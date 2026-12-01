@@ -122,6 +122,11 @@
                         <input type="checkbox" name="notify_on_vote" value="1" class="checkbox" @checked(old('notify_on_vote', $poll->notify_on_vote ? '1' : '0') === '1')>
                         <span class="font-medium">{{ __('Bei jeder Antwort benachrichtigen') }}</span>
                     </label>
+                    <label class="flex items-start gap-3">
+                        <input type="hidden" name="require_email" value="0">
+                        <input type="checkbox" name="require_email" value="1" class="checkbox mt-0.5" @checked(old('require_email', $poll->require_email ? '1' : '0') === '1')>
+                        <span><span class="font-medium">{{ __('E-Mail-Adresse zum Abstimmen verlangen') }}</span><span class="block text-sm text-zinc-500">{{ __('Empfohlen. Ohne Pflicht können Teilnehmende auch nur mit Namen abstimmen. Dann gibt es keinen sicheren Schutz vor doppelten Stimmen, sie bekommen keine E-Mails, und ihre Antwort lässt sich nur im selben Browser oder über einen Link ändern, den sie sich nach dem Abstimmen speichern.') }}</span></span>
+                    </label>
                 </div>
             </div>
 

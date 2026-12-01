@@ -14,6 +14,7 @@
 5. Options:
    - **„Wenn nötig“ erlauben** – offer a third answer besides Yes and No (default on).
    - **Bei jeder Antwort benachrichtigen** – get an email whenever someone votes.
+   - **E-Mail-Adresse zum Abstimmen verlangen** – default on. Turn it off to let people vote with just a name (see [Voting without an email address](#voting-without-an-email-address)). Can be changed later on the management page.
 6. Click **Umfrage erstellen**.
 
 The confirmation page shows the **share link** (copy or share via the phone's share sheet) and your **admin link**. The admin link is also emailed to you. Keep it private: whoever has it can manage the poll.
@@ -31,6 +32,16 @@ You receive an email with a personal link to change your answer. The same browse
 
 If somebody tries to vote again with an address that has already voted, the vote is rejected and the owner of the address receives a fresh edit link (the old one stops working). Signed-in users are recognised automatically by their account email.
 
+### Voting without an email address
+
+If the organizer turned off **E-Mail-Adresse zum Abstimmen verlangen**, the email field is optional (*Deine E-Mail (freiwillig)*). Whoever enters an address gets everything described above. Without an address:
+
+- **No emails**: no receipt with an edit link and no message with the final date. The poll page still shows the final date and the **In den Kalender** download to everybody.
+- **Changing the answer**: the browser used for voting remembers the vote. Right after voting the page shows a personal edit link once (**Speichere deinen Link zum Ändern**); with it the answer can also be changed in another browser or on another device. Without the link and with cookies deleted, the answer can no longer be changed – the organizer can remove the entry, and the person can vote again.
+- **Double votes**: without an address there is no reliable protection. As a soft check, a vote without an address is refused if somebody with the same name (ignoring case) has already voted in the poll; the person can add an initial to tell themselves apart. There is deliberately no IP or browser fingerprinting. The organizer can remove duplicate entries under **Teilnehmende**.
+
+Signed-in users always vote with their account email, also in such polls. Rate limits and the limit of 500 participants per poll apply as usual.
+
 ## The overview
 
 - **Passt bisher am besten** shows the top options. Ranking: most *Yes*, then most *If need be*, then fewest *No*. The leading option is shown as a filled card with the badge *Meiste Stimmen*; on a tie, every leading option gets the filled card and the badge *Gleichstand*.
@@ -40,10 +51,10 @@ If somebody tries to vote again with an address that has already voted, the vote
 
 Open the admin link or, when signed in, **Verwalten** on the poll page (`/u/<id>/verwalten`).
 
-- **Finalen Termin festlegen** – options are sorted by approvals; pick one and confirm. The poll closes for voting and **all participants and the organizer get an email with the date and an `.ics` calendar file**. The poll page shows the final date with an **In den Kalender** button.
+- **Finalen Termin festlegen** – options are sorted by approvals; pick one and confirm. The poll closes for voting and **all participants with an email address and the organizer get an email with the date and an `.ics` calendar file**. The poll page shows the final date with an **In den Kalender** button.
 - **Abstimmung wieder öffnen** – withdraw the final date and allow voting again (no emails are sent).
 - **Teilnehmende** – see names; remove entries. Email addresses are not shown.
-- **Umfrage bearbeiten** – change title, location, description and the options above, remove proposals (their answers are deleted) or add new ones. The final option cannot be removed; at least one option must remain.
+- **Umfrage bearbeiten** – change title, location, description and the options above (including whether an email address is required to vote; turning it back on does not affect votes already cast without one), remove proposals (their answers are deleted) or add new ones. The final option cannot be removed; at least one option must remain.
 - **Umfrage löschen** – deletes the poll with all answers, irreversibly.
 
 ## Privacy

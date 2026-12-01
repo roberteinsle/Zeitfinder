@@ -20,7 +20,7 @@ final class CreatePoll
     ) {}
 
     /**
-     * @param  array{title: string, description?: string|null, location?: string|null, organizer_name: string, organizer_email: string, allow_maybe?: bool, notify_on_vote?: bool, options: array<int, array{date: string, start?: string|null, end?: string|null}>}  $data
+     * @param  array{title: string, description?: string|null, location?: string|null, organizer_name: string, organizer_email: string, allow_maybe?: bool, notify_on_vote?: bool, require_email?: bool, options: array<int, array{date: string, start?: string|null, end?: string|null}>}  $data
      * @return array{0: Poll, 1: string} the poll and the plain admin token
      */
     public function __invoke(array $data, ?User $user = null): array
@@ -36,6 +36,7 @@ final class CreatePoll
                 'organizer_email' => mb_strtolower($data['organizer_email']),
                 'allow_maybe' => $data['allow_maybe'] ?? true,
                 'notify_on_vote' => $data['notify_on_vote'] ?? false,
+                'require_email' => $data['require_email'] ?? true,
             ]);
             $poll->forceFill([
                 'public_id' => $this->uniquePublicId(),

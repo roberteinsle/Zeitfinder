@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string $organizer_email
  * @property bool $allow_maybe
  * @property bool $notify_on_vote
+ * @property bool $require_email
  * @property PollStatus $status
  * @property int|null $final_option_id
  * @property Carbon|null $finalized_at
@@ -46,7 +47,7 @@ class Poll extends Model
      *
      * @var list<string>
      */
-    protected $fillable = ['title', 'description', 'location', 'organizer_name', 'organizer_email', 'allow_maybe', 'notify_on_vote'];
+    protected $fillable = ['title', 'description', 'location', 'organizer_name', 'organizer_email', 'allow_maybe', 'notify_on_vote', 'require_email'];
 
     protected $hidden = ['admin_token_hash'];
 
@@ -54,6 +55,7 @@ class Poll extends Model
         'status' => 'open',
         'allow_maybe' => true,
         'notify_on_vote' => false,
+        'require_email' => true,
     ];
 
     protected function casts(): array
@@ -61,6 +63,7 @@ class Poll extends Model
         return [
             'allow_maybe' => 'boolean',
             'notify_on_vote' => 'boolean',
+            'require_email' => 'boolean',
             'status' => PollStatus::class,
             'finalized_at' => 'datetime',
         ];

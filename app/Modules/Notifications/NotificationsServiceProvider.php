@@ -46,7 +46,9 @@ class NotificationsServiceProvider extends ServiceProvider
             $poll = $event->poll;
             $mails = [];
 
-            if ($event->isNew && $event->editToken !== null) {
+            // Participants without an address (polls with require_email off) get no receipt;
+            // the vote page shows them the edit link instead.
+            if ($event->isNew && $event->editToken !== null && $event->participant->email !== null) {
                 $mails[$event->participant->email] = new VoteReceiptMail(
                     $poll,
                     $event->participant->name,
@@ -62,6 +64,9 @@ class NotificationsServiceProvider extends ServiceProvider
         });
 
         $events->listen(DuplicateVoteAttempted::class, function (DuplicateVoteAttempted $event) {
+            if ($event->participant->email === null) {
+                return;
+            }
             $this->mailer()->sendLater([
                 $event->participant->email => new VoteReceiptMail(
                     $event->poll,
@@ -87,7 +92,8 @@ class NotificationsServiceProvider extends ServiceProvider
                 url: $pollUrl,
             );
 
-            $recipients = $poll->participants()->pluck('email')->push($poll->organizer_email)->unique();
+            // Participants without an address see the final date on the poll page only.
+            $recipients = $poll->participants()->whereNotNull('email')->pluck('email')->push($poll->organizer_email)->unique();
             $mails = [];
             foreach ($recipients as $email) {
                 $mails[$email] = new FinalDateMail($poll, $option, $pollUrl, $ics);

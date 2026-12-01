@@ -35,7 +35,7 @@ A new feature registers itself in the relevant registry in its service provider.
 ## Access model
 
 - **Organizers without account**: a secret admin link (`/u/<id>/verwalten/<token>`) grants management rights stored in an encrypted HTTP-only cookie (`zf_manage`, one year).
-- **Participants without account**: after voting or opening the edit link the participant id is stored in an encrypted cookie (`zf_votes`).
+- **Participants without account**: after voting or opening the edit link the participant id is stored in an encrypted cookie (`zf_votes`). Participants without an email address get their edit link shown once on the page (flashed in the session) instead of by mail.
 - **Signed-in users**: own polls via `polls.user_id`; own votes via `participants.user_id` or the (verified) account email.
 - **Admins**: Filament panel with policies (`app/Policies`), plus `EnsurePasskeySession` in the panel's auth middleware.
 
@@ -45,7 +45,7 @@ Magic-link, admin and edit tokens are 32 random bytes (64 hex characters). Only 
 
 ## Data
 
-All timestamps are `timestamptz` in UTC and displayed in Europe/Berlin. One participant per email and poll (unique index). Internal fields (`is_admin`, `blocked_at`, `password`, `two_factor_*`, `status`, token hashes) are only set via `forceFill`. TOTP secrets use the `encrypted` cast.
+All timestamps are `timestamptz` in UTC and displayed in Europe/Berlin. One participant per email and poll (unique index). `participants.email` is `NULL` for votes without an address, which polls with `require_email = false` accept; PostgreSQL allows any number of `NULL`s in the unique index, so `SubmitVote` refuses a second vote without an address under the same name instead, and the notification listeners skip participants without an address. Internal fields (`is_admin`, `blocked_at`, `password`, `two_factor_*`, `status`, token hashes) are only set via `forceFill`. TOTP secrets use the `encrypted` cast.
 
 ## Tests
 

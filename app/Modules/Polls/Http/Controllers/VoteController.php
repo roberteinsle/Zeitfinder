@@ -5,6 +5,7 @@ namespace App\Modules\Polls\Http\Controllers;
 use App\Models\User;
 use App\Modules\Polls\Actions\SubmitVote;
 use App\Modules\Polls\Enums\Answer;
+use App\Modules\Polls\Exceptions\DuplicateNameException;
 use App\Modules\Polls\Exceptions\DuplicateParticipantException;
 use App\Modules\Polls\Exceptions\PollClosedException;
 use App\Modules\Polls\Exceptions\PollFullException;
@@ -30,20 +31,30 @@ class VoteController
         if ($user !== null) {
             $request->merge(['email' => $user->email]);
         } else {
-            $request->merge(['email' => EmailAddress::normalize($request->input('email'))]);
+            $email = EmailAddress::normalize($request->input('email'));
+            $request->merge(['email' => $email === '' && ! $poll->require_email ? null : $email]);
         }
+
+        // Signed-in users always vote with their account address.
+        $emailRules = $poll->require_email || $user !== null
+            ? EmailAddress::rules()
+            : ['nullable', 'string', 'email', 'max:255'];
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'email' => EmailAddress::rules(),
+            'email' => $emailRules,
             ...$this->answerRules(),
         ]);
 
         try {
-            [$participant] = $submit->create($poll, trim($validated['name']), $validated['email'], $validated['answers'] ?? [], $user);
+            [$participant, $token] = $submit->create($poll, trim($validated['name']), $validated['email'] ?? null, $validated['answers'] ?? [], $user);
         } catch (DuplicateParticipantException) {
             return back()->withInput()->withErrors([
                 'email' => __('Mit dieser E-Mail-Adresse wurde schon abgestimmt. Wir haben einen Link zum Ändern der Antwort an diese Adresse geschickt.'),
+            ]);
+        } catch (DuplicateNameException) {
+            return back()->withInput()->withErrors([
+                'name' => __('Mit diesem Namen wurde schon abgestimmt. Warst du das, kannst du deine Antwort im selben Browser oder über deinen gespeicherten Link ändern. Sonst ergänze deinen Namen, z. B. mit dem ersten Buchstaben des Nachnamens.'),
             ]);
         } catch (PollClosedException) {
             return back()->withErrors(['poll' => __('Die Abstimmung ist beendet.')]);
@@ -52,6 +63,13 @@ class VoteController
         }
 
         $access->rememberParticipant($request, $poll, $participant);
+
+        if ($participant->email === null) {
+            // No mail with the edit link: show it once, so the vote can also be changed in another browser.
+            return redirect()->route('polls.show', $poll)->withFragment('aenderungslink')
+                ->with('status', __('Danke! Deine Antwort ist gespeichert.'))
+                ->with('edit_url', route('polls.vote.claim', [$poll, $token]));
+        }
 
         return redirect()->route('polls.show', $poll)->withFragment('ergebnis')
             ->with('status', __('Danke! Deine Antwort ist gespeichert. Einen Link zum Ändern haben wir dir per E-Mail geschickt.'));

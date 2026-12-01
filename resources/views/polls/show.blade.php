@@ -8,6 +8,18 @@
 <x-layouts.app :title="$poll->title">
     <x-flash />
 
+    {{-- Edit link for votes without an email address: shown once right after voting --}}
+    @if (session('edit_url'))
+        <section id="aenderungslink" class="card mb-6 p-5 sm:p-6">
+            <h2 class="flex items-center gap-2 font-medium"><x-glyph name="lock" class="size-5 text-ink" />{{ __('Speichere deinen Link zum Ändern') }}</h2>
+            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Du hast ohne E-Mail-Adresse abgestimmt. In diesem Browser kannst du deine Antwort jederzeit ändern. Für einen anderen Browser oder ein anderes Gerät brauchst du diesen Link – wir zeigen ihn nur jetzt. Nicht weitergeben!') }}</p>
+            <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+                <input id="edit-url" readonly value="{{ session('edit_url') }}" class="input font-mono text-xs" aria-label="{{ __('Link zum Ändern deiner Antwort') }}">
+                <button type="button" class="btn-secondary shrink-0" data-copy="edit-url" data-copied="{{ __('Kopiert!') }}"><x-glyph name="link" class="size-4" /><span data-copy-label>{{ __('Kopieren') }}</span></button>
+            </div>
+        </section>
+    @endif
+
     {{-- Header --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
@@ -113,11 +125,11 @@
                             </div>
                         @else
                             <div>
-                                <label for="email" class="label">{{ __('Deine E-Mail') }}</label>
-                                <input id="email" name="email" type="email" maxlength="255" required autocomplete="email"
+                                <label for="email" class="label">{{ $poll->require_email ? __('Deine E-Mail') : __('Deine E-Mail (freiwillig)') }}</label>
+                                <input id="email" name="email" type="email" maxlength="255" @required($poll->require_email) autocomplete="email"
                                        value="{{ old('email') }}" class="input @error('email') input-error @enderror">
                                 <x-field-error name="email" />
-                                @include('polls.partials.email-hint')
+                                @include('polls.partials.email-hint', ['optional' => ! $poll->require_email])
                             </div>
                         @endauth
                     @endif
@@ -171,7 +183,11 @@
                 </div>
                 @guest
                     @if (! $me)
-                        <p class="text-xs text-zinc-500">{{ __('Kein Konto nötig. Du bekommst per E-Mail einen Link, mit dem du deine Antwort ändern kannst.') }}</p>
+                        <p class="text-xs text-zinc-500">{{ $poll->require_email
+                            ? __('Kein Konto nötig. Du bekommst per E-Mail einen Link, mit dem du deine Antwort ändern kannst.')
+                            : __('Kein Konto nötig. Ohne E-Mail-Adresse kannst du deine Antwort nur in diesem Browser oder über den Link ändern, den wir dir nach dem Abstimmen zeigen.') }}</p>
+                    @elseif ($me->email === null)
+                        <p class="text-xs text-zinc-500">{{ __('Du hast ohne E-Mail-Adresse abgestimmt: Ändern geht nur in diesem Browser oder über deinen gespeicherten Link.') }}</p>
                     @endif
                 @endguest
             </form>
