@@ -87,6 +87,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout 4.x has no fix yet and filament/actions requires ^4.23; only Filament import/export reads ODS/XLSX, which this app does not use. Remove once a patched 4.x release or a Filament release on openspout 5 is available."
+            }
         }
     },
     "minimum-stability": "stable",
