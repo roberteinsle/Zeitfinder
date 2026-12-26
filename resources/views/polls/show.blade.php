@@ -28,7 +28,7 @@
             <p class="text-sm font-medium text-ink">{{ __('Terminumfrage von :name', ['name' => $poll->organizer_name]) }}</p>
             <h1 class="mt-1 text-3xl font-medium tracking-tight break-words">{{ $poll->title }}</h1>
             <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-                @if ($poll->location)
+                @if ($poll->location && ! $poll->isFinalized())
                     <span class="inline-flex items-center gap-1.5"><x-glyph name="map" class="size-4" />{{ $poll->location }}</span>
                 @endif
                 <span class="inline-flex items-center gap-1.5"><x-glyph name="users" class="size-4" />{{ trans_choice(':count Teilnahme|:count Teilnahmen', $participantCount, ['count' => $participantCount]) }}</span>
@@ -53,6 +53,12 @@
             <p class="eyebrow">{{ __('Der Termin steht fest') }}</p>
             <p class="mt-3 font-display text-2xl font-medium sm:text-3xl">{{ DisplayTime::longDate($poll->finalOption->starts_at) }}</p>
             <p class="mt-1 text-lg">{{ $poll->finalOption->timeLabel() }}</p>
+            @if ($poll->location)
+                <div class="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center" data-final-location>
+                    <p class="flex max-w-full min-w-0 items-start gap-2 text-xl font-medium sm:text-2xl"><x-glyph name="map" class="mt-0.5 size-6 shrink-0 sm:mt-1" /><span class="sr-only">{{ __('Ort') }}:</span><span id="final-location" class="min-w-0 break-words">{{ $poll->location }}</span></p>
+                    <button type="button" class="btn shrink-0 border border-night text-night hover:bg-night/10" data-copy="final-location" data-copied="{{ __('Kopiert!') }}"><span data-copy-label>{{ __('Ort kopieren') }}</span></button>
+                </div>
+            @endif
             <a href="{{ route('polls.calendar', $poll) }}" class="btn mt-5 bg-night text-white hover:bg-night/85"><x-glyph name="download" class="size-4" />{{ __('In den Kalender') }}</a>
         </section>
     @elseif ($isClosed)
