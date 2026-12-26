@@ -28,6 +28,11 @@ def main() -> int:
     pages = sorted(SOURCE.glob("*.md"))
     names = {p.name for p in pages}
 
+    # Guard against wiping the whole wiki if handbuch/ is missing or empty.
+    if "Home.md" not in names:
+        print(f"{SOURCE / 'Home.md'} is missing, leaving the wiki untouched")
+        return 1
+
     for existing in target.glob("*.md"):
         if existing.name not in names and existing.name != "_Sidebar.md":
             existing.unlink()

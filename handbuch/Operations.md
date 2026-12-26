@@ -79,7 +79,9 @@ With `MAIL_MAILER=log` the magic links appear in `storage/logs/laravel.log`.
 
 ## Wiki
 
-The GitHub wiki is generated from `handbuch/`:
+The GitHub wiki is generated from `handbuch/`. The workflow `.github/workflows/wiki.yml` updates it after every change to the handbook on the default branch: new, changed and deleted pages are all carried over. Edits made directly in the wiki are overwritten, so always change `handbuch/`.
+
+The workflow uses the built-in `GITHUB_TOKEN`; no secret is needed. To run it without a change, start **Wiki** under *Actions*. To generate the pages locally:
 
 ```bash
 python3 scripts/build-wiki.py ../Zeitfinder.wiki   # then commit and push the wiki repo
