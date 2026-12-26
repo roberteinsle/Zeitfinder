@@ -45,13 +45,13 @@ Signed-in users always vote with their account email, also in such polls. Rate l
 ## The overview
 
 - **Passt bisher am besten** shows the top options. Ranking: most *Yes*, then most *If need be*, then fewest *No*. The leading option is shown as a filled card with the badge *Meiste Stimmen*; on a tie, every leading option gets the filled card and the badge *Gleichstand*.
-- The table shows every participant's answers with totals; the best column is highlighted. On phones the table scrolls sideways with the name column fixed.
+- The table shows every participant's answers with totals; the best column is highlighted. A dash means that the participant has not answered yet, e.g. because the option was added later. On phones a list replaces the table: one card per date with the names behind *Yes*, *If need be* and *No*.
 
 ## Managing a poll (organizer)
 
 Open the admin link or, when signed in, **Verwalten** on the poll page (`/u/<id>/verwalten`).
 
-- **Finalen Termin festlegen** – options are sorted by approvals; pick one and confirm. The poll closes for voting and **all participants with an email address and the organizer get an email with the date and an `.ics` calendar file**. The poll page shows the final date with an **In den Kalender** button.
+- **Finalen Termin festlegen** – options are sorted by approvals; pick one and confirm. The poll closes for voting and **all participants with an email address and the organizer get an email with the date and an `.ics` calendar file**. The poll page shows the final date with an **In den Kalender** button and, if a location is set, the location in large type with an **Ort kopieren** button.
 - **Abstimmung beenden & Ergebnis senden** – end the voting without fixing a date yet; everybody with an address gets the results email right away (see below). The final date can still be fixed afterwards.
 - **Abstimmung wieder öffnen** – withdraw the final date or the closing and allow voting again (no emails are sent). A deadline that has already passed is removed; set a new one under **Umfrage bearbeiten** if needed.
 - **Teilnehmende** – see names; remove entries. Email addresses are not shown.

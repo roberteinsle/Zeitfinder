@@ -3,7 +3,8 @@
     use App\Support\DisplayTime;
     $finalId = $poll->final_option_id;
 @endphp
-<div class="card mt-4 overflow-hidden">
+@include('polls.partials.results-list')
+<div class="card mt-4 hidden overflow-hidden sm:block">
     <div class="overflow-x-auto overscroll-x-contain">
         <table class="w-full border-separate border-spacing-0 text-sm">
             <caption class="sr-only">{{ __('Antworten aller Teilnehmenden') }}</caption>
@@ -41,6 +42,8 @@
                                     <span class="cell-yes grid h-9 place-items-center rounded-lg" title="{{ __('Ja') }}"><x-glyph name="check" class="size-5" /><span class="sr-only">{{ __('Ja') }}</span></span>
                                 @elseif ($answer === Answer::Maybe)
                                     <span class="cell-maybe grid h-9 place-items-center rounded-lg" title="{{ __('Wenn nötig') }}"><x-glyph name="tilde" class="size-5" /><span class="sr-only">{{ __('Wenn nötig') }}</span></span>
+                                @elseif ($answer === null)
+                                    <span class="cell-no grid h-9 place-items-center rounded-lg" title="{{ __('Noch keine Antwort') }}"><span aria-hidden="true">–</span><span class="sr-only">{{ __('Noch keine Antwort') }}</span></span>
                                 @else
                                     <span class="cell-no grid h-9 place-items-center rounded-lg" title="{{ __('Nein') }}"><x-glyph name="x" class="size-4" /><span class="sr-only">{{ __('Nein') }}</span></span>
                                 @endif
