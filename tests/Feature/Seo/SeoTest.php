@@ -7,6 +7,7 @@ use App\Modules\Accounts\Http\Middleware\EnsurePasskeySession;
 use App\Modules\Seo\Actions\IndexNowResult;
 use App\Modules\Seo\Actions\SubmitToIndexNow;
 use App\Modules\Seo\Models\SeoSetting;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -184,6 +185,26 @@ it('lets admins edit the SEO settings and logs the change', function () {
         ->and($settings->home_description)->toBe('Neue Beschreibung')
         ->and(ActivityLog::query()->where('action', 'seo.updated')->exists())->toBeTrue();
     Http::assertSentCount(1);
+});
+
+it('links to the live robots.txt and llms.txt on the SEO page', function () {
+    actingAsAdmin();
+    $robots = TestAction::make('openRobots')->schemaComponent('robots_extra');
+    $llms = TestAction::make('openLlms')->schemaComponent('llms_intro');
+
+    Livewire::test(SeoSettings::class)
+        ->assertSee(['robots.txt öffnen', 'llms.txt öffnen'])
+        ->assertActionHasUrl($robots, route('seo.robots'))
+        ->assertActionShouldOpenUrlInNewTab($robots)
+        ->assertActionHasUrl($llms, route('seo.llms'))
+        ->assertActionShouldOpenUrlInNewTab($llms);
+
+    // llms.txt does not exist while indexing is off, so there is nothing to link to.
+    seo(['indexing_enabled' => false]);
+
+    Livewire::test(SeoSettings::class)
+        ->assertActionVisible($robots)
+        ->assertDontSee('llms.txt öffnen');
 });
 
 it('validates the length of the SEO texts', function () {

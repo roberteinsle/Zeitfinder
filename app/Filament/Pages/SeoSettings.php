@@ -85,9 +85,13 @@ class SeoSettings extends Page
                             ->helperText(__('Aus: alle Seiten „noindex“, robots.txt sperrt alles, Sitemap und llms.txt sind leer.')),
                         Textarea::make('robots_extra')->label(__('Zusätzliche Regeln für robots.txt'))->maxLength(2000)->rows(4)
                             ->placeholder("Disallow: /beispiel\nUser-agent: GPTBot\nDisallow: /")
-                            ->helperText(__('Wird unter die Standardregeln gesetzt.')),
+                            ->helperText(__('Wird unter die Standardregeln gesetzt.'))
+                            ->hintAction($this->openFileAction('openRobots', 'robots.txt', 'seo.robots')),
                         Textarea::make('llms_intro')->label(__('Einleitung für llms.txt'))->maxLength(2000)->rows(4)
-                            ->helperText(__('Optional. Markdown; beschreibt die Website für Sprachmodelle.')),
+                            ->helperText(__('Optional. Markdown; beschreibt die Website für Sprachmodelle.'))
+                            // llms.txt answers 404 while indexing is switched off.
+                            ->hintAction($this->openFileAction('openLlms', 'llms.txt', 'seo.llms')
+                                ->visible(fn () => SeoSetting::current()->indexing_enabled)),
                     ]),
                 Section::make('IndexNow')
                     ->schema([
@@ -140,6 +144,15 @@ class SeoSettings extends Page
                         ->send();
                 }),
         ];
+    }
+
+    /** Link to the live file, which shows the saved settings (not unsaved input). */
+    private function openFileAction(string $name, string $file, string $route): Action
+    {
+        return Action::make($name)
+            ->label(__(':file öffnen', ['file' => $file]))
+            ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+            ->url(route($route), shouldOpenInNewTab: true);
     }
 
     private function indexNowStatus(): string
