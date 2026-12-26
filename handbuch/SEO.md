@@ -34,8 +34,8 @@ Limits: crawlers that disguise themselves as a normal browser cannot be recognis
 | **Standard-Beschreibung** | Meta description of all other pages. |
 | **Betreiber (Schema.org)** | Optional. Adds an `Organization` to the structured data of the home page. |
 | **Indexierung erlauben** | Off: every page gets `noindex,nofollow`, `robots.txt` disallows everything, the sitemap is empty, `llms.txt` returns 404 and IndexNow is not used. Useful for a staging copy. |
-| **Zusätzliche Regeln für robots.txt** | Extra lines appended below the default rules, for example to block a specific AI crawler. |
-| **Einleitung für llms.txt** | Optional Markdown text describing the site for language models. |
+| **Zusätzliche Regeln für robots.txt** | Extra lines appended below the default rules, for example to block a specific AI crawler. The link **robots.txt öffnen** above the field opens the live file in a new tab. |
+| **Einleitung für llms.txt** | Optional Markdown text describing the site for language models. The link **llms.txt öffnen** above the field opens the live file in a new tab (hidden while indexing is off). Both links show the saved state, so save first. |
 | **IndexNow verwenden** | Notify IndexNow after saving (see below). |
 
 Empty text fields use built-in defaults, shown as placeholders in the form. Every change is recorded in the activity log (`seo.updated`).
