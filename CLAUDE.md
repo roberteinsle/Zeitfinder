@@ -24,7 +24,7 @@ vendor/bin/phpstan analyse # static analysis
 php artisan zeitfinder:maintenance # delete outdated data now
 php artisan zeitfinder:heartbeat   # close polls past their deadline, send due results mails now
 php artisan zeitfinder:reset-passkeys <email>   # emergency: remove all passkeys of an account
-python3 scripts/build-wiki.py ../Zeitfinder.wiki # regenerate the wiki from handbuch/
+python3 scripts/build-wiki.py ../Zeitfinder.wiki # regenerate the wiki by hand (normally done by .github/workflows/wiki.yml)
 ```
 
 Slash commands: `/login-audit` checks and hardens the login flow.
@@ -68,6 +68,7 @@ Rules that are easy to break:
 - No external resources in the admin area either: Filament defaults such as `ui-avatars.com` are blocked by the CSP (avatars come from `App\Filament\LocalAvatarProvider`).
 - Favicons are linked with `?v=<hash>` (nginx and Cloudflare cache them as immutable); keep that when touching the layout.
 - Our icon component is `<x-glyph>`; `<x-icon>` belongs to blade-icons (Filament).
+- To create, change or delete a wiki page, change `handbuch/`; `.github/workflows/wiki.yml` publishes it from the default branch. `handbuch/Home.md` must exist, otherwise the script refuses to run.
 - Every new route needs a rate limiter; vendor routes outside `web` get `throttle:global` automatically (`AppServiceProvider`).
 - `trustHosts()` in `bootstrap/app.php` must keep trusting `localhost`: the container health check calls `http://localhost:8080/up`, and a 400 there takes the app offline (503 from Coolify). The middleware is skipped in tests, so `TrustedHostsTest` checks the patterns directly.
 - Tests do not carry cookies between requests; use `carryCookies()` from `tests/Pest.php`.
