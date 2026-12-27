@@ -46,7 +46,8 @@
                         <span class="sr-only">{{ __('Konto') }}</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="btn-ghost">{{ __('Anmelden') }}</a>
+                    {{-- On phones the tab bar has this link. --}}
+                    <a href="{{ route('login') }}" class="btn-ghost hidden sm:inline-flex">{{ __('Anmelden') }}</a>
                 @endauth
             </div>
         </div>

@@ -91,3 +91,11 @@ it('only shows the created page to the organizer', function () {
 
     $this->get("/u/{$poll->public_id}/bereit")->assertForbidden();
 });
+
+it('keeps optional fields collapsed until they hold input or an error', function () {
+    expect((string) $this->get('/neu')->assertOk()->getContent())->not->toMatch('/<details[^>]* open/');
+
+    $html = (string) $this->from('/neu')->followingRedirects()
+        ->post('/neu', ['location' => 'Musterstraße 1', 'require_email' => '0'])->getContent();
+    expect(preg_match_all('/<details[^>]* open/', $html))->toBe(2);
+});

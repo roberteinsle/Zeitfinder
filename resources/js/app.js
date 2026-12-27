@@ -13,6 +13,34 @@ function initConfirmForms() {
     });
 }
 
+// Unanswered options count as "no": say so once before sending, a second tap sends anyway.
+function initMissingAnswers() {
+    document.querySelectorAll('form[data-check-answers]').forEach((form) => {
+        const notice = form.querySelector('[data-missing-answers]');
+        const options = [...form.querySelectorAll('[data-answer-option]')];
+        const isOpen = (option) => option.querySelector('input[type="radio"]:checked') === null;
+        let warned = false;
+
+        const refresh = () => {
+            const open = options.filter(isOpen);
+            options.forEach((option) => option.toggleAttribute('data-unanswered', open.includes(option)));
+            notice.hidden = open.length === 0;
+            notice.textContent = open.length === 1 ? notice.dataset.one : notice.dataset.many.replace(':count', String(open.length));
+        };
+
+        form.addEventListener('submit', (event) => {
+            if (!warned && options.some(isOpen)) {
+                event.preventDefault();
+                warned = true;
+                refresh();
+            }
+        });
+        form.addEventListener('change', () => warned && refresh());
+        // "All yes" / "all no" set the radios by script, which fires no change event.
+        form.addEventListener('click', (event) => warned && event.target.closest('[data-set-all]') && refresh());
+    });
+}
+
 function initSubmitOnce() {
     document.querySelectorAll('form:not([data-allow-resubmit])').forEach((form) => {
         form.addEventListener('submit', (event) => {
@@ -44,5 +72,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initPasskeys();
     initConfirmForms();
     initQuickAnswers();
+    initMissingAnswers();
     initSubmitOnce();
 });

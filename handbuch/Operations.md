@@ -57,14 +57,15 @@ The app is public. Recommended:
 
 - Serve web traffic only through Cloudflare (Tunnel, or a firewall that admits only Cloudflare IPs) and set `BEHIND_CLOUDFLARE=true`.
 - Protect the path `/admin*` with a Cloudflare Access application whose policy includes every administrator. The app still enforces admin rights and the passkey requirement itself.
+- Switch off Web Analytics for the host (Configuration Rule *Disable RUM*, or for the whole zone). Otherwise Cloudflare injects an external script into every page, and the privacy notice promises that there is none.
 
 ## Security headers
 
-Every response carries CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` (keeps tokens in URLs from leaking) and, over HTTPS, HSTS. Public pages use a nonce-based CSP without `unsafe-eval`; the Filament admin area needs `unsafe-eval`/`unsafe-inline`.
+Every page carries CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` (keeps tokens in URLs from leaking) and, over HTTPS, HSTS. In the image nginx sends all of these except the CSP and hides the app's copies (`docker/nginx/hide-app-headers.conf`), so each header appears once. Public pages use a nonce-based CSP without `unsafe-eval`; the Filament admin area needs `unsafe-eval`/`unsafe-inline`.
 
 ## Rate limits
 
-Every route has a rate limit (baseline 300 requests per minute per IP). Stricter limits: poll creation 20/hour per IP and 100/day per user, voting 20/minute per IP, secret admin/edit links 20/minute per IP, management 60/minute per IP, crawler files (`sitemap.xml`, `robots.txt`, `llms.txt`, IndexNow key) 60/minute per IP, IndexNow submissions at most one per 10 minutes, plus the sign-in limits in [Accounts and Sign-in](Accounts-and-Sign-in). A poll accepts at most 500 participants.
+Every route has a rate limit (baseline 300 requests per minute per IP). Stricter limits: poll creation 20/hour per IP and 100/day per user, voting 20/minute per IP, edit-link emails after repeated votes 3/hour per address, secret admin/edit links 20/minute per IP, management 60/minute per IP, crawler files (`sitemap.xml`, `robots.txt`, `llms.txt`, IndexNow key) 60/minute per IP, IndexNow submissions at most one per 10 minutes, plus the sign-in limits in [Accounts and Sign-in](Accounts-and-Sign-in). A poll accepts at most 500 participants.
 
 ## Local development
 

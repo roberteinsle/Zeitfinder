@@ -3,7 +3,7 @@
 ## Creating a poll (organizer)
 
 1. Open **Neue Umfrage** (`/neu`). No account is needed.
-2. Enter a title and optionally a location, a description and **Abstimmung offen bis** (a deadline, German time). From the deadline on nobody can vote any more; see [Closing a poll](#closing-a-poll).
+2. Enter a title. Under **Ort, Frist und Beschreibung** you can add a location, a description and **Abstimmung offen bis** (a deadline, German time). From the deadline on nobody can vote any more; see [Closing a poll](#closing-a-poll).
 3. Add date proposals. Each row is a date with an optional time window (*Von*/*Bis*):
    - Without a time the option is **all-day**.
    - With a start time an end time is required. An end before the start means the slot runs past midnight.
@@ -11,13 +11,13 @@
    - Identical proposals are merged. At most 60 options per poll.
    - All times are German time (Europe/Berlin); they are stored in UTC.
 4. Without an account enter your name and email. With an account your account email is used.
-5. Options:
+5. Options, under **Weitere Einstellungen**:
    - **„Wenn nötig“ erlauben** – offer a third answer besides Yes and No (default on).
    - **Bei jeder Antwort benachrichtigen** – get an email whenever someone votes.
    - **E-Mail-Adresse zum Abstimmen verlangen** – default on. Turn it off to let people vote with just a name (see [Voting without an email address](#voting-without-an-email-address)). Can be changed later on the management page.
 6. Click **Umfrage erstellen**.
 
-The confirmation page shows the **share link** (copy or share via the phone's share sheet) and your **admin link**. The admin link is also emailed to you. Keep it private: whoever has it can manage the poll.
+The confirmation page shows the **share link** (copy it, or share it via the share sheet, which is the main button on phones) and your **admin link**. The admin link is also emailed to you. Keep it private: whoever has it can manage the poll.
 
 Signed-in organizers can manage their polls from **Konto** without the admin link.
 
@@ -25,12 +25,12 @@ Signed-in organizers can manage their polls from **Konto** without the admin lin
 
 1. Open the shared link. No account is needed.
 2. Enter your name and email. The email is used by the system only: neither the organizer nor other participants ever see it. It ensures that every address votes only once, lets you change your answer later and is used to tell you the result and the final date.
-3. Tap **Ja**, **Wenn nötig** or **Nein** for each option. **Alle Ja** / **Alle Nein** set every option at once. Unanswered options count as *No*.
+3. Tap **Ja**, **Wenn nötig** or **Nein** for each option. **Alle Ja** / **Alle Nein** set every option at once. Unanswered options count as *No*; the page points this out once before sending, and a second tap sends anyway.
 4. Click **Antwort senden**.
 
 You receive an email with a personal link to change your answer. The same browser remembers you, so you can also change the answer directly on the poll page.
 
-If somebody tries to vote again with an address that has already voted, the vote is rejected and the owner of the address receives a fresh edit link (the old one stops working). Signed-in users are recognised automatically by their account email.
+If somebody tries to vote again with an address that has already voted, the vote is rejected and the owner of the address receives a fresh edit link (the old one stops working). An address gets at most three such emails per hour; after that the last link stays valid. Signed-in users are recognised automatically by their account email.
 
 ### Voting without an email address
 

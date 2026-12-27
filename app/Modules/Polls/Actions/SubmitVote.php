@@ -17,6 +17,7 @@ use App\Support\Registries\DomainEventRegistry;
 use App\Support\Tokens;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -31,6 +32,9 @@ use Illuminate\Validation\ValidationException;
 final class SubmitVote
 {
     public const MAX_PARTICIPANTS = 500;
+
+    /** Edit-link mails one address gets per hour after repeated attempts, across all polls. */
+    public const DUPLICATE_MAILS_PER_HOUR = 3;
 
     public function __construct(
         private readonly DomainEventRegistry $events,
@@ -157,12 +161,16 @@ final class SubmitVote
      */
     private function rejectDuplicate(Poll $poll, Participant $existing): never
     {
-        // Rotate the edit token and mail it to the owner of the address.
-        [$token, $hash] = Tokens::generate();
-        $existing->forceFill(['edit_token_hash' => $hash])->save();
-
         $this->activity->log('participant.duplicate_attempt', $existing, ['poll_id' => $poll->id]);
-        $this->events->dispatch(new DuplicateVoteAttempted($poll, $existing, $token));
+
+        // Rotate the edit token and mail it to the owner of the address. Anybody can type in a
+        // foreign address, so the mails are limited per address, whatever poll or IP they come
+        // from. Past the limit the token stays as it is: the link mailed last keeps working.
+        RateLimiter::attempt('duplicate-vote-mail:'.hash('sha256', (string) $existing->email), self::DUPLICATE_MAILS_PER_HOUR, function () use ($poll, $existing) {
+            [$token, $hash] = Tokens::generate();
+            $existing->forceFill(['edit_token_hash' => $hash])->save();
+            $this->events->dispatch(new DuplicateVoteAttempted($poll, $existing, $token));
+        }, 3600);
 
         throw new DuplicateParticipantException;
     }

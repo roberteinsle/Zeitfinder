@@ -71,6 +71,7 @@ Rules that are easy to break:
 - To create, change or delete a wiki page, change `handbuch/`; `.github/workflows/wiki.yml` publishes it from the default branch. `handbuch/Home.md` must exist, otherwise the script refuses to run.
 - Every new route needs a rate limiter; vendor routes outside `web` get `throttle:global` automatically (`AppServiceProvider`).
 - `trustHosts()` in `bootstrap/app.php` must keep trusting `localhost`: the container health check calls `http://localhost:8080/up`, and a 400 there takes the app offline (503 from Coolify). The middleware is skipped in tests, so `TrustedHostsTest` checks the patterns directly.
+- Security headers exist twice in the code: nginx sends them in the image (`Dockerfile`, `docker/nginx/hide-app-headers.conf`), `SecurityHeaders` only counts without nginx (plus CSP and the other headers). Change both.
 - Tests do not carry cookies between requests; use `carryCookies()` from `tests/Pest.php`.
 
 ## Deviations from the standards

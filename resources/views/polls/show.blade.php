@@ -8,11 +8,13 @@
     $winner = $isClosed ? $results->winner() : null;
 @endphp
 <x-layouts.app :title="$poll->title">
-    <x-flash />
+    {{-- After voting the confirmation appears where the page jumps to (edit link or overview). --}}
+    <x-flash :status="! session('voted')" />
 
     {{-- Edit link for votes without an email address: shown once right after voting --}}
     @if (session('edit_url'))
-        <section id="aenderungslink" class="card mb-6 p-5 sm:p-6">
+        <section id="aenderungslink" class="card mb-6 scroll-mt-20 p-5 sm:p-6">
+            <x-flash :problems="false" />
             <h2 class="flex items-center gap-2 font-medium"><x-glyph name="lock" class="size-5 text-ink" />{{ __('Speichere deinen Link zum Ändern') }}</h2>
             <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Du hast ohne E-Mail-Adresse abgestimmt. In diesem Browser kannst du deine Antwort jederzeit ändern. Für einen anderen Browser oder ein anderes Gerät brauchst du diesen Link – wir zeigen ihn nur jetzt. Nicht weitergeben!') }}</p>
             <div class="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -135,7 +137,7 @@
         <section class="mt-10" id="abstimmen">
             <h2 class="text-xl font-medium">{{ $me ? __('Deine Antwort ändern') : __('Wann kannst du?') }}</h2>
 
-            <form method="POST" action="{{ $me ? route('polls.vote.update', $poll) : route('polls.vote', $poll) }}" class="mt-4 space-y-4">
+            <form method="POST" action="{{ $me ? route('polls.vote.update', $poll) : route('polls.vote', $poll) }}" class="mt-4 space-y-4" data-check-answers>
                 @csrf
                 @if ($me) @method('PUT') @endif
 
@@ -179,7 +181,7 @@
                             $current = old('answers.'.$option->id, $me ? $results->answer($me->id, $option->id)?->value : null);
                             $c = $results->counts[$option->id];
                         @endphp
-                        <li @class(['card flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4', 'ring-2 ring-ink/70' => $results->isBest($option)])>
+                        <li data-answer-option @class(['card flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4', 'ring-2 ring-ink/70' => $results->isBest($option)])>
                             <div class="flex flex-1 items-center gap-3">
                                 <div class="grid w-14 shrink-0 place-items-center rounded-xl bg-brand-50 py-1.5 text-ink dark:bg-brand-900/50">
                                     <span class="text-xs font-semibold uppercase">{{ DisplayTime::weekday($option->starts_at) }}</span>
@@ -208,7 +210,10 @@
                 </ul>
                 <x-field-error name="answers" />
 
-                <div class="sticky bottom-20 z-10 sm:static">
+                <div class="sticky bottom-20 z-10 space-y-2 sm:static">
+                    <p class="rounded-xl bg-maybe-200 px-4 py-3 text-sm font-medium text-night" role="alert" data-missing-answers hidden
+                       data-one="{{ __('Ein Termin ist noch ohne Antwort und zählt als Nein. Zum Absenden tippe noch einmal.') }}"
+                       data-many="{{ __(':count Termine sind noch ohne Antwort und zählen als Nein. Zum Absenden tippe noch einmal.') }}"></p>
                     <button type="submit" class="btn-primary min-h-12 w-full text-base sm:w-auto sm:px-8">{{ $me ? __('Antwort aktualisieren') : __('Antwort senden') }}</button>
                 </div>
                 @guest
@@ -225,7 +230,10 @@
     @endif
 
     {{-- Overview table --}}
-    <section class="mt-12" id="ergebnis">
+    <section class="mt-12 scroll-mt-20" id="ergebnis">
+        @if (session('voted') && ! session('edit_url'))
+            <x-flash :problems="false" />
+        @endif
         <h2 class="text-xl font-medium">{{ __('Übersicht') }}</h2>
         @if ($participantCount === 0)
             <div class="card mt-4 p-8 text-center text-zinc-500">{{ __('Noch keine Antworten. Sei die erste Person!') }}</div>

@@ -51,6 +51,17 @@ USER root
 RUN apk upgrade --no-cache
 RUN install-php-extensions intl gd zip bcmath exif pdo_pgsql
 # Legt fehlende storage-Ordner im Volume an, bevor AUTORUN läuft
+# One source for security headers: nginx sends them (static files too) with the app's strict
+# values and drops the copies from PHP. The greps fail the build if the base image changes.
+RUN conf=/etc/nginx/server-opts.d/security.conf \
+    && sed -i -E \
+        -e 's/^(add_header X-Frame-Options +)"SAMEORIGIN"/\1"DENY"/' \
+        -e 's/^(add_header Referrer-Policy +)"strict-origin-when-cross-origin"/\1"no-referrer"/' "$conf" \
+    && grep -Eq '^add_header X-Frame-Options +"DENY" always;' "$conf" \
+    && grep -Eq '^add_header Referrer-Policy +"no-referrer" always;' "$conf" \
+    && grep -Eq '^add_header X-Content-Type-Options +"nosniff" always;' "$conf" \
+    && grep -Eq '^add_header Strict-Transport-Security ' "$conf"
+COPY docker/nginx/hide-app-headers.conf /etc/nginx/server-opts.d/hide-app-headers.conf
 COPY --chmod=755 docker/entrypoint.d/40-storage.sh /etc/entrypoint.d/40-storage.sh
 USER www-data
 

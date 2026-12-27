@@ -238,3 +238,38 @@ it('marks every leading option as a tie when votes are equal', function () {
 
     expect(substr_count($html, 'data-best-option'))->toBe(2);
 });
+
+it('limits the edit link mails an address gets after repeated attempts', function () {
+    [$poll] = createPoll();
+    [$other] = createPoll();
+    foreach ([$poll, $other] as $p) {
+        $this->post("/u/{$p->public_id}/antwort", ['name' => 'Max', 'email' => 'max@example.com']);
+    }
+
+    foreach (range(1, 4) as $i) {
+        $this->post("/u/{$poll->public_id}/antwort", ['name' => 'Fake', 'email' => 'max@example.com'])->assertSessionHasErrors('email');
+    }
+    $this->post("/u/{$other->public_id}/antwort", ['name' => 'Fake', 'email' => 'max@example.com'])->assertSessionHasErrors('email');
+
+    $duplicates = Mail::sent(VoteReceiptMail::class, fn (VoteReceiptMail $mail) => $mail->duplicate);
+    expect($duplicates)->toHaveCount(3);
+
+    // The link mailed last still works, although further attempts followed.
+    $this->get((string) parse_url($duplicates->last()->editUrl, PHP_URL_PATH))->assertRedirect("/u/{$poll->public_id}");
+
+    $this->travel(61)->minutes();
+    $this->post("/u/{$poll->public_id}/antwort", ['name' => 'Fake', 'email' => 'max@example.com']);
+    expect(Mail::sent(VoteReceiptMail::class, fn (VoteReceiptMail $mail) => $mail->duplicate))->toHaveCount(4);
+});
+
+it('confirms the vote where the page jumps to', function () {
+    [$poll] = createPoll(['require_email' => false]);
+
+    $this->followingRedirects()->post("/u/{$poll->public_id}/antwort", ['name' => 'Max', 'email' => 'max@example.com'])
+        ->assertSeeInOrder(['id="ergebnis"', 'Danke! Deine Antwort ist gespeichert.'], false);
+
+    $html = (string) $this->followingRedirects()->post("/u/{$poll->public_id}/antwort", ['name' => 'Jo'])
+        ->assertSeeInOrder(['id="aenderungslink"', 'Danke! Deine Antwort ist gespeichert.', 'Speichere deinen Link'], false)
+        ->getContent();
+    expect(substr_count($html, 'Danke! Deine Antwort ist gespeichert.'))->toBe(1);
+});
