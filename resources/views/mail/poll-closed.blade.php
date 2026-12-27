@@ -7,7 +7,7 @@
 <x-mail::message>
 # {{ __('Deine Umfrage ist beendet') }}
 
-**{{ $poll->title }}**
+**{{ \App\Support\MailText::plain($poll->title) }}**
 
 {{ trans_choice('Die Abstimmung ist abgelaufen. :count Person hat abgestimmt.|Die Abstimmung ist abgelaufen. :count Personen haben abgestimmt.', $participantCount, ['count' => $participantCount]) }}
 

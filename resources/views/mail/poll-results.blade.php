@@ -7,7 +7,7 @@
 <x-mail::message>
 # {{ __('Die Abstimmung ist beendet') }}
 
-**{{ $poll->title }}**
+**{{ \App\Support\MailText::plain($poll->title) }}**
 
 @if ($winner)
 {{ trans_choice('Danke fürs Mitmachen! Nach :count Antwort steht fest, welcher Termin am besten passt:|Danke fürs Mitmachen! Nach :count Antworten steht fest, welcher Termin am besten passt:', $participantCount, ['count' => $participantCount]) }}
@@ -28,7 +28,7 @@
 @if ($forOrganizer)
 {{ __('Lege jetzt einen dieser Termine als finalen Termin fest. Alle Teilnehmenden bekommen dann eine E-Mail mit Kalendereintrag.') }}
 @else
-{{ __(':name entscheidet, welcher dieser Termine es wird. Sobald er feststeht, bekommst du eine weitere E-Mail mit Kalendereintrag.', ['name' => $poll->organizer_name]) }}
+{{ \App\Support\MailText::plain(__(':name entscheidet, welcher dieser Termine es wird. Sobald er feststeht, bekommst du eine weitere E-Mail mit Kalendereintrag.', ['name' => $poll->organizer_name])) }}
 @endif
 
 @else

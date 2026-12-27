@@ -126,7 +126,7 @@ return [
     */
 
     'markdown' => [
-        'theme' => 'default',
+        'theme' => 'zeitfinder',
         'paths' => [
             resource_path('views/vendor/mail'),
         ],

@@ -42,7 +42,7 @@ Slash commands: `/login-audit` checks and hardens the login flow.
   - `MaintenanceRegistry` – daily clean-up tasks; a module that stores personal data registers its deletion here.
   - `HeartbeatRegistry` – tasks that run about once a minute (closing polls at `closes_at`, sending due results mails). Tasks must be idempotent and claim work atomically.
   - `AdminStatRegistry` – key figures on the admin dashboard (totals only).
-- Shared kernel: `app/Models/User`, `ActivityLog`, `app/Support/*` (`Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `DisplayTime`, `IcsCalendar`, `ActivityLogger`, `MailDelivery`, `Maintenance`, `Heartbeat`, `CalendarLinks`).
+- Shared kernel: `app/Models/User`, `ActivityLog`, `app/Support/*` (`Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `DisplayTime`, `IcsCalendar`, `ActivityLogger`, `MailDelivery`, `MailText`, `Maintenance`, `Heartbeat`, `CalendarLinks`).
 - Admin: Filament panel `admin` in `app/Filament`, policies in `app/Policies` (registered in `AppServiceProvider`). Panel requires `is_admin` **and** a passkey-verified session (`EnsurePasskeySession`, flag set by a `PasskeyVerified` listener; magic-link/password sign-ins clear it).
 - Organizer and participant rights without account: encrypted cookies `zf_manage` / `zf_votes` via `Polls\Support\PollAccess`.
 
@@ -62,6 +62,7 @@ Rules that are easy to break:
 - Poll pages (`/u/…`) are private: routes below `/u/` belong in the group with `KeepOutCrawlers` (403 for known crawlers, `X-Robots-Tag`). The crawler list is `App\Support\Crawlers` (also used by `robots.txt`).
 - Use `Poll::isOpen()` / `isClosed()` / `displayStatus()`, not `status` alone: an open poll past `closes_at` is already closed for voting before the heartbeat updates its status.
 - Mail templates are Markdown mails; own components live in `resources/views/vendor/mail/html` **and** `text` (both are needed). HTML inside Markdown must not contain blank or whitespace-only lines, or the Markdown parser breaks it up.
+- User input in mail templates (titles, names, places) goes through `{{ \App\Support\MailText::plain(...) }}`, wrapped around the whole translated sentence; `{{ }}` alone escapes HTML but not Markdown. Mail colours live in `resources/views/vendor/mail/html/themes/zeitfinder.css` and follow the design tokens in `app.css`.
 - `participants.email` is nullable: polls with `require_email = false` accept votes with just a name. Every listener that mails participants must skip `NULL` addresses, and the duplicate check for such votes is by name (`SubmitVote`), never by IP or fingerprint.
 - Participant email addresses are never shown to anybody, including the organizer (UI and privacy page promise this); do not add them to views, mails to others, exports or calendar files.
 - The privacy notice (`resources/views/legal/privacy.blade.php`) must match the code: adapt it when a feature changes which personal data is stored, shown, passed on or how long it is kept. The footer must stay visible on phones (imprint must always be reachable). Operator, hoster and provider details belong into the database, never into the repository.

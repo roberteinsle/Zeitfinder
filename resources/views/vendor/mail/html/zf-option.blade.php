@@ -16,7 +16,7 @@
 <p style="margin: 12px 0 0; font-size: 22px; line-height: 1.3; font-weight: 700; color: #1d2433;">{{ \App\Support\DisplayTime::longDate($option->starts_at) }}</p>
 <p style="margin: 4px 0 0; font-size: 17px; line-height: 1.4; color: #1d2433;">{{ $option->timeLabel() }}</p>
 @if ($location)
-<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #42403b;">&#128205; {{ $location }}</p>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #42403b;">&#128205; {{ \App\Support\MailText::plain($location) }}</p>
 @endif
 @if ($counts !== null && $participants > 0)
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width: 100%; margin: 16px 0 0; border-collapse: collapse;">
