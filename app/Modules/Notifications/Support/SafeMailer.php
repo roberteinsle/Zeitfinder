@@ -14,6 +14,9 @@ use Throwable;
  */
 final class SafeMailer
 {
+    /** Mails people are waiting for; they may use the whole daily limit. */
+    private const ESSENTIAL = ['poll.finalized', 'poll.closed', 'poll.results'];
+
     public function __construct(
         private readonly ActivityLogger $activity,
         private readonly MailDelivery $delivery,
@@ -36,7 +39,13 @@ final class SafeMailer
             }
 
             $failed = 0;
+            $essential = in_array($context, self::ESSENTIAL, true);
             foreach ($mails as $recipient => $mail) {
+                if (! $this->delivery->claim($context, $essential)) {
+                    $failed++;
+
+                    continue;
+                }
                 try {
                     $this->delivery->sent($context, $recipient, Mail::to($recipient)->send($mail));
                 } catch (Throwable $e) {

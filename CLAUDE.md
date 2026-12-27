@@ -52,7 +52,7 @@ Legal settings: single row `legal_settings`, Filament page `app/Filament/Pages/L
 
 Rules that are easy to break:
 
-- Send mail through `App\Support\MailDelivery` (`canDeliver()`, `sent()`, `failed()`), so every mail leaves a log line and the `log`/`array` mailers are refused in production (they would write tokens into the log).
+- Send mail through `App\Support\MailDelivery` (`canDeliver()`, `claim()` for the daily limit, `sent()`, `failed()`), so every mail leaves a log line and the `log`/`array` mailers are refused in production (they would write tokens into the log).
 - Links in mails come from `route()` with the forced root URL (`APP_URL`); never build URLs from the request host.
 - Public pages must work under the strict nonce CSP: no inline scripts, no inline `style` attributes, no external resources. Use `resources/js/*` with `data-*` hooks.
 - Do not mix inline `@php(...)` with `@php … @endphp` blocks in one Blade file (compiles wrongly); use block form.

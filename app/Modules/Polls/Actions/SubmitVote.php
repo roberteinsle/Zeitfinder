@@ -13,6 +13,7 @@ use App\Modules\Polls\Exceptions\PollFullException;
 use App\Modules\Polls\Models\Participant;
 use App\Modules\Polls\Models\Poll;
 use App\Support\ActivityLogger;
+use App\Support\MailDelivery;
 use App\Support\Registries\DomainEventRegistry;
 use App\Support\Tokens;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -39,6 +40,7 @@ final class SubmitVote
     public function __construct(
         private readonly DomainEventRegistry $events,
         private readonly ActivityLogger $activity,
+        private readonly MailDelivery $delivery,
     ) {}
 
     /**
@@ -165,7 +167,11 @@ final class SubmitVote
 
         // Rotate the edit token and mail it to the owner of the address. Anybody can type in a
         // foreign address, so the mails are limited per address, whatever poll or IP they come
-        // from. Past the limit the token stays as it is: the link mailed last keeps working.
+        // from. Past this or the daily mail limit the token stays as it is: the link mailed last
+        // keeps working.
+        if (! $this->delivery->hasRoom()) {
+            throw new DuplicateParticipantException;
+        }
         RateLimiter::attempt('duplicate-vote-mail:'.hash('sha256', (string) $existing->email), self::DUPLICATE_MAILS_PER_HOUR, function () use ($poll, $existing) {
             [$token, $hash] = Tokens::generate();
             $existing->forceFill(['edit_token_hash' => $hash])->save();
