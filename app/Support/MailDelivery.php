@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use Illuminate\Mail\SentMessage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Throwable;
 
 /**
@@ -18,6 +20,10 @@ final class MailDelivery
     /** Mailers that do not deliver; in production they would also write tokens into the log. */
     private const NON_DELIVERING = ['log', 'array'];
 
+    private const COUNTER = 'mail-daily';
+
+    private const DAY = 86400;
+
     public function canDeliver(string $mail): bool
     {
         $mailer = (string) config('mail.default');
@@ -30,6 +36,37 @@ final class MailDelivery
 
             return false;
         }
+
+        return true;
+    }
+
+    /**
+     * Whether the daily limit leaves room for another mail. Essential mails (final date,
+     * results, sign-in) may use the whole limit, all others only half of it.
+     */
+    public function hasRoom(bool $essential = false): bool
+    {
+        $limit = (int) config('zeitfinder.mail_daily_limit', 2000);
+
+        return ! RateLimiter::tooManyAttempts(self::COUNTER, $essential ? $limit : intdiv($limit, 2));
+    }
+
+    /**
+     * Counts a mail towards the daily limit. Returns false if the limit is used up and the
+     * mail must not be sent; $always counts it but never refuses.
+     */
+    public function claim(string $mail, bool $essential = false, bool $always = false): bool
+    {
+        if (! $always && ! $this->hasRoom($essential)) {
+            // One line per hour and kind of mail is enough; a flood must not fill the log.
+            if (Cache::add('mail-daily-logged:'.$mail, true, 3600)) {
+                Log::warning('Daily mail limit reached, mail not sent.', ['mail' => $mail]);
+            }
+
+            return false;
+        }
+
+        RateLimiter::hit(self::COUNTER, self::DAY);
 
         return true;
     }

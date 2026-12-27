@@ -23,6 +23,9 @@ services:
       - CREDIT_PLACE=${CREDIT_PLACE:-}
       # Minutes between a poll closing at its deadline and the results mail (default 60).
       - RESULTS_MAIL_DELAY_MINUTES=${RESULTS_MAIL_DELAY_MINUTES:-60}
+      # Abuse limits per 24 hours: all emails together, votes per visitor (IP address).
+      - MAIL_DAILY_LIMIT=${MAIL_DAILY_LIMIT:-2000}
+      - VOTES_PER_DAY=${VOTES_PER_DAY:-200}
       - SESSION_SECURE_COOKIE=true
       - LOG_CHANNEL=stderr
       - DB_CONNECTION=pgsql

@@ -32,7 +32,13 @@ class PollsServiceProvider extends ServiceProvider
             Limit::perHour(20)->by('poll-create-ip:'.$request->ip()),
             Limit::perDay(100)->by('poll-create-user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())),
         ]);
-        RateLimiter::for('vote', fn (Request $request) => Limit::perMinute(20)->by('vote:'.$request->ip()));
+        RateLimiter::for('vote', fn (Request $request) => [
+            Limit::perMinute(20)->by('vote:'.$request->ip()),
+            Limit::perDay((int) config('zeitfinder.votes_per_day', 200))->by('vote-day:'.$request->ip())
+                ->response(fn () => back()->withInput()->withErrors([
+                    'poll' => __('Von diesem Internetanschluss kamen heute schon sehr viele Antworten. Bitte versuche es morgen noch einmal oder nutze einen anderen Anschluss, z. B. mobile Daten.'),
+                ])),
+        ]);
         RateLimiter::for('secret-links', fn (Request $request) => Limit::perMinute(20)->by('secret-links:'.$request->ip()));
         RateLimiter::for('poll-manage', fn (Request $request) => Limit::perMinute(60)->by('poll-manage:'.$request->ip()));
 

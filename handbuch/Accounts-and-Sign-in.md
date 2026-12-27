@@ -39,6 +39,7 @@ To protect against abuse, sign-in requests are rate-limited:
 | Action | Limit |
 | --- | --- |
 | Request magic link | 3 per address per 15 minutes, 20 per IP per hour |
+| Sign-in links for new addresses | part of the [daily email limit](Operations#rate-limits); existing accounts are exempt |
 | Open/confirm magic link | 10 per IP per minute |
 | Password | 5 per address per 15 minutes, 10 per IP per minute |
 | Two-factor code | 5 per account per minute, 10 per IP per minute |

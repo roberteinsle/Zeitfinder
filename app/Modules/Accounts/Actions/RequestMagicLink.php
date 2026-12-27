@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounts\Actions;
 
+use App\Models\User;
 use App\Modules\Accounts\Mail\MagicLinkMail;
 use App\Modules\Accounts\Models\MagicLink;
 use App\Support\MailDelivery;
@@ -21,6 +22,13 @@ final class RequestMagicLink
 
     public function __invoke(string $email): void
     {
+        // Existing accounts always get their link, so a used-up daily limit locks nobody out.
+        // Runs after the response, so the difference is not visible from outside.
+        $hasAccount = User::query()->where('email', $email)->exists();
+        if (! $this->delivery->claim('magic_link', essential: true, always: $hasAccount)) {
+            return;
+        }
+
         $minutes = (int) config('zeitfinder.magic_link_ttl_minutes', 15);
         [$plain, $hash] = Tokens::generate();
 

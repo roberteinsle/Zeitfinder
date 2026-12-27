@@ -21,6 +21,15 @@ return [
     // instead. Closing by hand sends the results at once.
     'results_mail_delay_minutes' => (int) env('RESULTS_MAIL_DELAY_MINUTES', 60),
 
+    // Upper limit for all emails within 24 hours. Mails to addresses somebody just typed in
+    // (new poll, receipts) may use half of it, so the final date, results and sign-in links
+    // still get through. Sign-in links for existing accounts are always sent.
+    'mail_daily_limit' => (int) env('MAIL_DAILY_LIMIT', 2000),
+
+    // Votes (new and changed) one visitor (IP address) can send within 24 hours. Generous,
+    // because a whole club or office may share one address.
+    'votes_per_day' => (int) env('VOTES_PER_DAY', 200),
+
     // Polls are deleted this many months after their last date, activity log entries after the
     // same time. The privacy page states this number.
     'retention_months' => 6,

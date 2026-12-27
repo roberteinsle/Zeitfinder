@@ -17,6 +17,8 @@ All environment-specific values come from Coolify environment variables. Only `.
 | `CREDIT_NAME`, `CREDIT_URL`, `CREDIT_PLACE` | Optional. Credit line in the middle of the footer ("Made with ♥️ in *place* by *name*"); the name links to the URL (only `https://`). Without a name the line is hidden. Add the variables to the compose file in Coolify as well. |
 | `DB_*` | PostgreSQL (separate Coolify resource, reached via the `coolify` network). |
 | `MAIL_*` | SMTP for magic links and notifications. `MAIL_FROM_ADDRESS` must be set. |
+| `MAIL_DAILY_LIMIT` | Optional, default `2000`. Upper limit for all emails within 24 hours, see [Rate limits](#rate-limits). Keep it below the quota of your mail provider. |
+| `VOTES_PER_DAY` | Optional, default `200`. Votes per IP address within 24 hours. |
 | `PASSKEYS_USER_HANDLE_SECRET` | Optional; defaults to `APP_KEY`. |
 | `RESULTS_MAIL_DELAY_MINUTES` | Optional, default `60`. Minutes between a poll closing at its deadline and the results email to all participants. In between the organizer can fix the final date. `0` sends the results with the next heartbeat. Closing by hand always sends at once. |
 
@@ -65,7 +67,9 @@ Every page carries CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosnif
 
 ## Rate limits
 
-Every route has a rate limit (baseline 300 requests per minute per IP). Stricter limits: poll creation 20/hour per IP and 100/day per user, voting 20/minute per IP, edit-link emails after repeated votes 3/hour per address, secret admin/edit links 20/minute per IP, management 60/minute per IP, crawler files (`sitemap.xml`, `robots.txt`, `llms.txt`, IndexNow key) 60/minute per IP, IndexNow submissions at most one per 10 minutes, plus the sign-in limits in [Accounts and Sign-in](Accounts-and-Sign-in). A poll accepts at most 500 participants.
+Every route has a rate limit (baseline 300 requests per minute per IP). Stricter limits: poll creation 20/hour per IP and 100/day per user, voting 20/minute and 200/day per IP (`VOTES_PER_DAY`), edit-link emails after repeated votes 3/hour per address, secret admin/edit links 20/minute per IP, management 60/minute per IP, crawler files (`sitemap.xml`, `robots.txt`, `llms.txt`, IndexNow key) 60/minute per IP, IndexNow submissions at most one per 10 minutes, plus the sign-in limits in [Accounts and Sign-in](Accounts-and-Sign-in). A poll accepts at most 500 participants.
+
+All emails together are limited to 2000 within 24 hours (`MAIL_DAILY_LIMIT`). Emails about new polls and votes may use half of that; the rest is reserved for the final date, results and sign-in links. Sign-in links for existing accounts are always sent. When the limit is reached, the runtime log says `Daily mail limit reached`, and unsent notifications count as failed emails on the admin dashboard. Polls and votes are saved as usual.
 
 ## Local development
 
