@@ -1,7 +1,7 @@
 <x-mail::message>
 # {{ __('Deine Umfrage ist bereit') }}
 
-**{{ $poll->title }}**
+**{{ \App\Support\MailText::plain($poll->title) }}**
 
 {{ __('Teile diesen Link mit allen, die mitmachen sollen:') }}
 

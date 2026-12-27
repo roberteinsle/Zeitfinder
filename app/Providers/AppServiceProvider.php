@@ -29,6 +29,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -60,6 +61,9 @@ class AppServiceProvider extends ServiceProvider
         if (str_starts_with($appUrl, 'https://')) {
             URL::forceScheme('https');
         }
+
+        // Safety net for Markdown mails; user input goes through App\Support\MailText.
+        Markdown::withSecuredEncoding();
 
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Poll::class, PollPolicy::class);

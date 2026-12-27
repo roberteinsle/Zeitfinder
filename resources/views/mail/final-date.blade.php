@@ -1,7 +1,7 @@
 <x-mail::message>
 # {{ __('Der Termin steht!') }}
 
-**{{ $poll->title }}**
+**{{ \App\Support\MailText::plain($poll->title) }}**
 
 <x-mail::zf-option :option="$option" :badge="__('Termin steht fest')" :location="$poll->location" />
 

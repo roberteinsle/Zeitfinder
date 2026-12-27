@@ -8,11 +8,11 @@ Code lives in modules under `app/Modules`, each with its own service provider an
 | --- | --- |
 | `Accounts` | Sign-in (magic link, passkeys via `laravel/passkeys`, password + TOTP), account and security pages, admin step-up, blocking, admin bootstrap. |
 | `Polls` | Polls, options, participants, votes; creating, voting, managing, finalizing; results; organizer/participant access grants; calendar download. |
-| `Notifications` | All emails about polls (admin link, vote receipt/edit link, new vote, poll closed, results, final date with `.ics` and calendar buttons). Own mail components in `resources/views/vendor/mail/{html,text}` (`zf-option`, `zf-calendar`, `zf-ranking`). |
+| `Notifications` | All emails about polls (admin link, vote receipt/edit link, new vote, poll closed, results, final date with `.ics` and calendar buttons). Own mail components in `resources/views/vendor/mail/{html,text}` (`zf-option`, `zf-calendar`, `zf-ranking`; `header` without Laravel's logo image), app colours in `html/themes/zeitfinder.css`. |
 | `Legal` | Operator details (single row `legal_settings`), imprint and privacy notice. |
 | `Seo` | SEO settings (single row `seo_settings`), head tags, `sitemap.xml`, `robots.txt`, `llms.txt`, IndexNow. |
 
-Shared kernel (`app/Support`, `app/Models`): `User`, `ActivityLog`, `ActivityLogger`, `MailDelivery`, `Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `DisplayTime`, `IcsCalendar`, `CalendarLinks`, `Maintenance`, `Heartbeat`.
+Shared kernel (`app/Support`, `app/Models`): `User`, `ActivityLog`, `ActivityLogger`, `MailDelivery`, `MailText` (user input in mails as plain text), `Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `DisplayTime`, `IcsCalendar`, `CalendarLinks`, `Maintenance`, `Heartbeat`.
 
 Business logic lives in actions (`Modules/*/Actions`); controllers, Filament resources and models only call them.
 
