@@ -1,3 +1,16 @@
+@php
+    $sample = [
+        [__('Di, 6. Mai'), '19:00', 4, 1, 0],
+        [__('Do, 8. Mai'), '19:00', 3, 1, 1],
+        [__('Fr, 9. Mai'), '18:30', 1, 2, 2],
+    ];
+    $faq = [
+        [__('Was kostet Zeitfinder?'), __('Nichts. Es gibt auch keine Werbung und keine Bezahlversion.')],
+        [__('Brauche ich ein Konto?'), __('Nein, weder zum Erstellen noch zum Abstimmen. Mit einem Konto findest du deine Umfragen aber jederzeit wieder.')],
+        [__('Wer sieht meine E-Mail-Adresse?'), __('Weder die Organisierenden noch andere Teilnehmende. Wir nutzen sie, damit jede Adresse nur einmal abstimmt und du Ergebnis und Termin per E-Mail bekommst.')],
+        [__('Wann werden die Daten gelöscht?'), __('Automatisch :months Monate nach dem letzten vorgeschlagenen Termin. Wer die Umfrage erstellt hat, kann sie jederzeit selbst löschen.', ['months' => (int) config('zeitfinder.retention_months')])],
+    ];
+@endphp
 <x-layouts.app robots="index,follow">
     <x-flash />
 
@@ -16,23 +29,31 @@
             </div>
         </div>
 
-        {{-- Illustration: how answers look, as colour cards --}}
-        <div class="hidden gap-3 lg:grid" aria-hidden="true">
-            @foreach ([
-                ['bg-eucalyptus', __('Ja'), [[__('Di, 2. Dez.'), '4'], [__('Do, 4. Dez.'), '3']]],
-                ['bg-peach', __('Wenn nötig'), [[__('Di, 2. Dez.'), '1'], [__('Do, 4. Dez.'), '2']]],
-                ['bg-zinc-200 dark:bg-zinc-300', __('Nein'), [[__('Di, 2. Dez.'), '0'], [__('Do, 4. Dez.'), '1']]],
-            ] as [$surface, $label, $rows])
-                <div class="{{ $surface }} rounded-2xl p-5 text-night">
-                    <p class="block border-b border-current pb-1.5 text-xs font-bold tracking-[.12em] uppercase">{{ $label }}</p>
-                    <dl class="mt-3 space-y-1 text-sm">
-                        @foreach ($rows as [$day, $count])
-                            <div class="flex justify-between"><dt class="font-semibold">{{ $day }}</dt><dd>{{ $count }}</dd></div>
-                        @endforeach
-                    </dl>
-                </div>
-            @endforeach
-        </div>
+        {{-- A sample poll, built from the same parts as a real one (invented data) --}}
+        <figure class="rounded-2xl bg-white p-5 dark:bg-zinc-950">
+            <figcaption>
+                <span class="text-sm text-zinc-500">{{ __('Beispiel: Terminumfrage von Erika') }}</span>
+                <span class="mt-0.5 block font-display text-xl font-medium">{{ __('Teamessen') }}</span>
+            </figcaption>
+            <ul class="mt-4 space-y-2.5">
+                @foreach ($sample as [$day, $time, $yes, $maybe, $no])
+                    <li @class(['rounded-xl p-3', 'border-2 border-night bg-foam text-night' => $loop->first, 'border border-zinc-200 dark:border-zinc-800' => ! $loop->first])>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold">{{ $day }} <span class="font-normal">· {{ $time }}</span></span>
+                            @if ($loop->first)
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-night px-2.5 py-1 text-xs font-semibold text-white"><x-glyph name="star" class="size-3.5" />{{ __('Meiste Stimmen') }}</span>
+                            @endif
+                        </div>
+                        <svg class="mt-2.5 h-2 w-full overflow-hidden rounded-full" viewBox="0 0 5 2" preserveAspectRatio="none" aria-hidden="true">
+                            <rect width="5" height="2" @class(['fill-white' => $loop->first, 'fill-zinc-100 dark:fill-zinc-800' => ! $loop->first]) />
+                            <rect width="{{ $yes }}" height="2" class="fill-success-500" />
+                            <rect x="{{ $yes }}" width="{{ $maybe }}" height="2" class="fill-maybe-400" />
+                        </svg>
+                        <p class="mt-1.5 text-sm">{{ __(':yes Ja · :maybe wenn nötig · :no Nein', ['yes' => $yes, 'maybe' => $maybe, 'no' => $no]) }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </figure>
     </section>
 
     <section class="mt-12 grid gap-4 sm:grid-cols-3">
@@ -58,6 +79,21 @@
             <span class="cell-yes inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium"><x-glyph name="check" class="size-4" />{{ __('Ja') }}</span>
             <span class="cell-maybe inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium"><x-glyph name="tilde" class="size-4" />{{ __('Wenn nötig') }}</span>
             <span class="cell-no inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium"><x-glyph name="x" class="size-4" />{{ __('Nein') }}</span>
+        </div>
+    </section>
+
+    <section class="mt-12" aria-labelledby="fragen">
+        <h2 id="fragen" class="text-xl font-medium">{{ __('Häufige Fragen') }}</h2>
+        <div class="card mt-4 divide-y divide-zinc-200 px-5 sm:px-6 dark:divide-zinc-800">
+            @foreach ($faq as [$question, $answer])
+                <details class="group">
+                    <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium">
+                        {{ $question }}
+                        <span class="text-zinc-500 transition group-open:rotate-90" aria-hidden="true">›</span>
+                    </summary>
+                    <p class="max-w-2xl pb-4 text-zinc-600 dark:text-zinc-400">{{ $answer }}</p>
+                </details>
+            @endforeach
         </div>
     </section>
 </x-layouts.app>

@@ -101,6 +101,8 @@
 
 @layer base {
     html {
+        /* Native controls (date picker icon, scroll bars) follow the theme. */
+        color-scheme: light dark;
         -webkit-tap-highlight-color: transparent;
     }
 
@@ -161,7 +163,12 @@
     }
 
     .checkbox {
-        @apply size-5 rounded-md border-zinc-300 accent-ink;
+        @apply size-5 shrink-0 rounded-md border-zinc-300 accent-ink;
+    }
+
+    /* Options without an answer, marked after the first attempt to send the form. */
+    [data-unanswered] {
+        @apply outline-2 outline-offset-2 outline-maybe-400;
     }
 
     /* Three-state vote control (yes / maybe / no) built on radio inputs, no JS. */

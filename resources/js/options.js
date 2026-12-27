@@ -31,9 +31,11 @@ export function initOptionRows() {
                     remove.hidden = container.hasAttribute('data-min-one') && rows.length <= 1;
                 }
             });
-            const counterEl = container.querySelector('[data-option-count]');
+            // The counter sits in the heading of the section, outside the row container.
+            const counterEl = container.closest('section')?.querySelector('[data-option-count]');
             if (counterEl) {
-                counterEl.textContent = String(rows.length);
+                const { one, many } = counterEl.dataset;
+                counterEl.textContent = `${rows.length} ${rows.length === 1 ? one : many}`;
             }
         };
 

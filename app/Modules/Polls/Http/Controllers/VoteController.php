@@ -67,11 +67,13 @@ class VoteController
         if ($participant->email === null) {
             // No mail with the edit link: show it once, so the vote can also be changed in another browser.
             return redirect()->route('polls.show', $poll)->withFragment('aenderungslink')
+                ->with('voted', true)
                 ->with('status', __('Danke! Deine Antwort ist gespeichert.'))
                 ->with('edit_url', route('polls.vote.claim', [$poll, $token]));
         }
 
         return redirect()->route('polls.show', $poll)->withFragment('ergebnis')
+            ->with('voted', true)
             ->with('status', __('Danke! Deine Antwort ist gespeichert. Einen Link zum Ändern haben wir dir per E-Mail geschickt.'));
     }
 
@@ -92,6 +94,7 @@ class VoteController
         }
 
         return redirect()->route('polls.show', $poll)->withFragment('ergebnis')
+            ->with('voted', true)
             ->with('status', __('Deine Antwort wurde aktualisiert.'));
     }
 

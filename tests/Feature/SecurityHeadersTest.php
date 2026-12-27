@@ -39,3 +39,7 @@ it('returns 404 pages without debug details', function () {
 
     $this->get('/u/zzzzzzzzzzzz')->assertNotFound()->assertDontSee('Stack trace');
 });
+
+it('answers common questions on the home page', function () {
+    $this->get('/')->assertOk()->assertSee('Häufige Fragen')->assertSee('6 Monate nach dem letzten vorgeschlagenen Termin');
+});
