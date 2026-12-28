@@ -17,10 +17,12 @@ class LegalServiceProvider extends ServiceProvider
 
         $footer->register(new FooterLink('imprint', __('Impressum'), fn () => LegalSetting::current()->hasOperator() ? route('imprint') : null, 10));
         $footer->register(new FooterLink('privacy', __('Datenschutz'), fn () => route('privacy'), 20));
+        $footer->register(new FooterLink('terms', __('Nutzungsbedingungen'), fn () => route('terms'), 30));
 
         // The imprint carries a postal address and is therefore not offered to search engines.
         $sitemap->register('legal', fn () => [
             new SitemapEntry(route('privacy'), __('Datenschutz'), __('Welche Daten Zeitfinder speichert und warum.'), 'yearly', 0.3),
+            new SitemapEntry(route('terms'), __('Nutzungsbedingungen'), __('Regeln für die Nutzung von Zeitfinder.'), 'yearly', 0.2),
         ]);
     }
 }

@@ -25,7 +25,7 @@ Key figures: open polls, new polls, participations and fixed dates of the last 3
 ## Sections
 
 - **Umfragen** – all polls with status, number of options and participants; view details, open the public page, delete.
-- **Benutzer** – all accounts with admin flag, passkeys, password+2FA status, last sign-in. Actions: edit name, block/unblock, grant/revoke admin rights, delete. You cannot block, demote or delete yourself. Accounts are only created by signing in.
+- **Benutzer** – all accounts with admin flag, passkeys, password+2FA status, last sign-in. Actions: edit name, block/unblock, grant/revoke admin rights, delete. You cannot block, demote or delete yourself. Deleting an account here keeps its polls until the retention period ends; users who [delete their own account](Accounts-and-Sign-in#delete-the-account) remove their polls and votes as well. Accounts are only created by signing in.
 - **Rechtliches** – operator details, hoster and other providers for the imprint and the privacy notice; see [Legal pages and data retention](Legal-and-Retention).
 - **SEO** – meta title and description, indexing switch, extra `robots.txt` rules, `llms.txt` introduction and IndexNow; see [SEO](SEO).
 - **Aktivitätsprotokoll** – changes to domain data (polls created/updated/finalized/deleted, votes, sign-ins, admin actions, SEO changes and IndexNow submissions, failed mails). Secrets such as tokens and passwords are never logged. Entries are deleted after 6 months.

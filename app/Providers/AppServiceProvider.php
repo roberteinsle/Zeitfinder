@@ -14,6 +14,7 @@ use App\Policies\SeoSettingPolicy;
 use App\Policies\UserPolicy;
 use App\Support\Heartbeat;
 use App\Support\Maintenance;
+use App\Support\Registries\AccountDataRegistry;
 use App\Support\Registries\AdminStatRegistry;
 use App\Support\Registries\AuthMethodRegistry;
 use App\Support\Registries\DashboardSectionRegistry;
@@ -51,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MaintenanceRegistry::class);
         $this->app->singleton(HeartbeatRegistry::class);
         $this->app->singleton(AdminStatRegistry::class);
+        $this->app->singleton(AccountDataRegistry::class);
     }
 
     public function boot(SitemapRegistry $sitemap, MaintenanceRegistry $maintenance): void

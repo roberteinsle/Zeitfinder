@@ -10,6 +10,7 @@
         </div>
         <button type="submit" class="btn-primary w-full">{{ __('Anmeldelink senden') }}</button>
         <p class="text-xs text-zinc-500">{{ __('Beim ersten Mal legen wir damit dein Konto an und speichern deine E-Mail-Adresse.') }}
-            <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Mehr zum Datenschutz') }}</a></p>
+            <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Mehr zum Datenschutz') }}</a>.
+            {{ __('Es gelten die') }} <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Nutzungsbedingungen') }}</a> {{ __('(ab 16 Jahren).') }}</p>
     </form>
 </section>

@@ -51,7 +51,7 @@
             <li>{{ __('Umfragen werden mit allen Namen, E-Mail-Adressen und Antworten :months Monate nach dem letzten vorgeschlagenen Termin automatisch gelöscht, frühestens :months Monate nach dem Anlegen. Organisierende können eine Umfrage oder einzelne Einträge jederzeit früher löschen.', ['months' => $months]) }}</li>
             <li>{{ __('Anmeldelinks werden spätestens zwei Tage nach der Anforderung gelöscht.') }}</li>
             <li>{{ __('Einträge im Aktivitätsprotokoll werden nach :months Monaten gelöscht.', ['months' => $months]) }}</li>
-            <li>{{ __('Konten bleiben bestehen, bis sie gelöscht werden. Eine Nachricht an den Betreiber genügt.') }}</li>
+            <li>{{ __('Konten bleiben bestehen, bis du sie löschst. Das geht jederzeit unter „Konto → Sicherheit“. Dabei löschen wir auch deine Umfragen mit allen Antworten und deine Antworten in anderen Umfragen.') }}</li>
             <li>{{ __('Server-Protokolle werden nur so lange aufbewahrt, wie es für den sicheren Betrieb nötig ist.') }}</li>
         </ul>
 

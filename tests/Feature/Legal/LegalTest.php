@@ -43,6 +43,16 @@ it('links the privacy notice next to the forms that ask for an email address', f
     $this->get($path)->assertOk()->assertSeeInOrder(['type="email"', 'href="'.route('privacy').'"', 'Mehr zum Datenschutz', '</form>'], false);
 })->with(['/anmelden', '/neu']);
 
+it('shows the terms of use with the minimum age and links them where accounts and polls are created', function () {
+    legal();
+
+    $this->get('/nutzungsbedingungen')->assertOk()->assertSee('ab 16 Jahren')->assertSee('href="'.route('imprint').'"', false);
+    foreach (['/anmelden', '/neu'] as $path) {
+        $this->get($path)->assertSeeInOrder(['type="email"', 'href="'.route('terms').'"', '</form>'], false);
+    }
+    expect($this->get('/sitemap.xml')->getContent())->toContain(route('terms'));
+});
+
 it('does not hide the footer on phones', function () {
     preg_match('#<footer class="([^"]*)"#', $this->get('/')->getContent(), $match);
 
