@@ -70,7 +70,7 @@ class PollsServiceProvider extends ServiceProvider
 
         // Only the create page is public; polls themselves are never indexed.
         $sitemap->register('polls', fn () => [
-            new SitemapEntry(route('polls.create'), __('Neue Umfrage'), __('Termine vorschlagen und eine Terminumfrage ohne Konto anlegen.'), 'monthly', 0.8),
+            new SitemapEntry(route('polls.create'), __('Terminumfrage erstellen'), __('Termine vorschlagen und eine Terminumfrage ohne Konto anlegen.'), 'monthly', 0.8),
         ]);
 
         // The account page shows the user's polls through the dashboard registry.

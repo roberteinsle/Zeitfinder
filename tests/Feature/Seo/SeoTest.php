@@ -7,6 +7,7 @@ use App\Modules\Accounts\Http\Middleware\EnsurePasskeySession;
 use App\Modules\Seo\Actions\IndexNowResult;
 use App\Modules\Seo\Actions\SubmitToIndexNow;
 use App\Modules\Seo\Models\SeoSetting;
+use App\Support\HomeFaq;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
@@ -58,8 +59,47 @@ it('keeps non-public pages out of the index without canonical or structured data
     expect($html)
         ->toContain('<meta name="robots" content="noindex">')
         ->toContain('<title>Teamessen · Zeitfinder</title>')
+        ->toContain('<meta property="og:title" content="Teamessen · Zeitfinder">')
+        ->toContain('<meta property="og:image" content="')
         ->not->toContain('rel="canonical"')
+        ->not->toContain('og:url')
+        ->not->toContain($poll->organizer_email)
         ->not->toContain('application/ld+json');
+});
+
+it('gives every public page its own title and description', function () {
+    $pages = collect(['home', 'polls.create', 'privacy', 'terms'])->map(function (string $route) {
+        $html = $this->get(route($route))->assertOk()->getContent();
+        expect(substr_count($html, '<h1'))->toBe(1);
+        preg_match('/<title>(.+)<\/title>/', $html, $title);
+        preg_match('/<meta name="description" content="([^"]+)">/', $html, $description);
+        expect(mb_strlen(html_entity_decode($description[1])))->toBeLessThanOrEqual(160);
+
+        return ['title' => $title[1], 'description' => $description[1]];
+    });
+
+    expect($pages->pluck('title')->unique())->toHaveCount(4)
+        ->and($pages->pluck('description')->unique())->toHaveCount(4);
+});
+
+it('offers a link preview image in the announced size', function () {
+    $html = $this->get('/')->getContent();
+
+    expect($html)
+        ->toMatch('/<meta property="og:image" content="https?:\/\/[^"]+\/og-image\.png\?v=[a-f0-9]{8}">/')
+        ->toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(array_slice((array) getimagesize(public_path('og-image.png')), 0, 2))->toBe([1200, 630]);
+});
+
+it('describes the visible questions as FAQPage', function () {
+    $response = $this->get('/');
+    preg_match('/<script type="application\/ld\+json"[^>]*>(.+?)<\/script>/s', $response->getContent(), $match);
+    $faq = collect(json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['@graph'])->firstWhere('@type', 'FAQPage');
+
+    expect($faq['mainEntity'])->toHaveCount(count(HomeFaq::entries()));
+    foreach ($faq['mainEntity'] as $entry) {
+        $response->assertSee($entry['name'])->assertSee($entry['acceptedAnswer']['text']);
+    }
 });
 
 it('escapes structured data so it cannot close the script tag', function () {

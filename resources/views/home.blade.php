@@ -4,12 +4,6 @@
         [__('Do, 8. Mai'), '19:00', 3, 1, 1],
         [__('Fr, 9. Mai'), '18:30', 1, 2, 2],
     ];
-    $faq = [
-        [__('Was kostet Zeitfinder?'), __('Nichts. Es gibt auch keine Werbung und keine Bezahlversion.')],
-        [__('Brauche ich ein Konto?'), __('Nein, weder zum Erstellen noch zum Abstimmen. Mit einem Konto findest du deine Umfragen aber jederzeit wieder.')],
-        [__('Wer sieht meine E-Mail-Adresse?'), __('Weder die Organisierenden noch andere Teilnehmende. Wir nutzen sie, damit jede Adresse nur einmal abstimmt und du Ergebnis und Termin per E-Mail bekommst.')],
-        [__('Wann werden die Daten gelöscht?'), __('Automatisch :months Monate nach dem letzten vorgeschlagenen Termin. Wer die Umfrage erstellt hat, kann sie jederzeit selbst löschen.', ['months' => (int) config('zeitfinder.retention_months')])],
-    ];
 @endphp
 <x-layouts.app robots="index,follow">
     <x-flash />
@@ -18,7 +12,7 @@
         <div class="max-w-2xl">
             <p class="eyebrow">{{ __('Kostenlos · ohne Konto · ohne Werbung') }}</p>
             <h1 class="mt-6 text-4xl leading-[1.05] font-normal tracking-wide text-balance uppercase sm:text-6xl">{{ __('Den passenden Termin finden – ohne Hin und Her.') }}</h1>
-            <p class="mt-6 max-w-xl text-lg text-zinc-700 text-pretty dark:text-zinc-300">{{ __('Termine vorschlagen, Link teilen, alle kreuzen an. Du siehst sofort, wann es am besten passt.') }}</p>
+            <p class="mt-6 max-w-xl text-lg text-zinc-700 text-pretty dark:text-zinc-300">{{ __('Zeitfinder ist eine kostenlose Terminumfrage für Vereine, Familien, Freundeskreise und Teams. Termine vorschlagen, Link teilen, alle kreuzen an – und du siehst sofort, wann es am besten passt.') }}</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="{{ route('polls.create') }}" class="btn-primary min-h-12 px-6 text-base">
                     <x-glyph name="plus" /> {{ __('Umfrage erstellen') }}
@@ -85,7 +79,7 @@
     <section class="mt-12" aria-labelledby="fragen">
         <h2 id="fragen" class="text-xl font-medium">{{ __('Häufige Fragen') }}</h2>
         <div class="card mt-4 divide-y divide-zinc-200 px-5 sm:px-6 dark:divide-zinc-800">
-            @foreach ($faq as [$question, $answer])
+            @foreach (\App\Support\HomeFaq::entries() as ['question' => $question, 'answer' => $answer])
                 <details class="group">
                     <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium">
                         {{ $question }}

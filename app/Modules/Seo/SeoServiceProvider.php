@@ -32,7 +32,7 @@ class SeoServiceProvider extends ServiceProvider
                     'settings' => $settings,
                     'isHome' => $isHome,
                     'title' => $isHome ? $settings->homeTitle() : (($page->title !== null ? $page->title.' · ' : '').$settings->siteName()),
-                    'description' => $isHome ? $settings->homeDescription() : $settings->defaultDescription(),
+                    'description' => $isHome ? $settings->homeDescription() : ($page->description ?? $settings->defaultDescription()),
                     'robots' => $settings->indexing_enabled ? $page->robots : 'noindex,nofollow',
                 ];
             },

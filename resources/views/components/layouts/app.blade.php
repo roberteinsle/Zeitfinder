@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#11100e" media="(prefers-color-scheme: dark)">
     @php
-        $headContext = new \App\Support\Registries\PageContext(request()->route()?->getName(), $title ?? null, $robots ?? 'noindex');
+        $headContext = new \App\Support\Registries\PageContext(request()->route()?->getName(), $title ?? null, $robots ?? 'noindex', $description ?? null);
         $headParts = app(\App\Support\Registries\PageHeadRegistry::class)->all();
         $faviconVersion = substr((string) md5_file(public_path('favicon.svg')), 0, 8);
     @endphp
