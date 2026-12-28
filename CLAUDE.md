@@ -69,6 +69,7 @@ Rules that are easy to break:
 - The privacy notice (`resources/views/legal/privacy.blade.php`) must match the code: adapt it when a feature changes which personal data is stored, shown, passed on or how long it is kept. The footer must stay visible on phones (imprint must always be reachable). Operator, hoster and provider details belong into the database, never into the repository.
 - The terms of use (`resources/views/legal/terms.blade.php`) are a text approved by the maintainer; do not change the wording without asking.
 - No external resources in the admin area either: Filament defaults such as `ui-avatars.com` are blocked by the CSP (avatars come from `App\Filament\LocalAvatarProvider`).
+- The questions on the home page live in `App\Support\HomeFaq` (page and `FAQPage` structured data must be identical). The link preview image is `public/og-image.png`, made from `scripts/og-image.html`; it is also used for poll pages and must stay generic.
 - Favicons are linked with `?v=<hash>` (nginx and Cloudflare cache them as immutable); keep that when touching the layout.
 - Our icon component is `<x-glyph>`; `<x-icon>` belongs to blade-icons (Filament).
 - To create, change or delete a wiki page, change `handbuch/`; `.github/workflows/wiki.yml` publishes it from the default branch. `handbuch/Home.md` must exist, otherwise the script refuses to run.

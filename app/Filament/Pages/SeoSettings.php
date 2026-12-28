@@ -73,9 +73,9 @@ class SeoSettings extends Page
                 Section::make(__('Alle Seiten'))
                     ->schema([
                         TextInput::make('site_name')->label(__('Name der Website'))->maxLength(60)
-                            ->placeholder($defaults['site_name'])->helperText(__('Wird an Seitentitel angehängt („Neue Umfrage · Zeitfinder“).')),
+                            ->placeholder($defaults['site_name'])->helperText(__('Wird an Seitentitel angehängt („Terminumfrage erstellen · Zeitfinder“).')),
                         Textarea::make('default_description')->label(__('Standard-Beschreibung'))->maxLength(160)->rows(2)
-                            ->placeholder($defaults['default_description']),
+                            ->placeholder($defaults['default_description'])->helperText(__('Für Seiten ohne eigene Beschreibung.')),
                         TextInput::make('organization_name')->label(__('Betreiber (Schema.org)'))->maxLength(100)
                             ->helperText(__('Optional. Wird als Organization in den strukturierten Daten der Startseite ausgegeben.')),
                     ]),

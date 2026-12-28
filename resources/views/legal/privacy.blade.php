@@ -1,7 +1,7 @@
 @php
     $h2 = 'pt-3 text-lg font-medium text-zinc-900 dark:text-white';
 @endphp
-<x-layouts.app :title="__('Datenschutz')" robots="index,follow">
+<x-layouts.app :title="__('Datenschutz')" :description="__('Welche Daten Zeitfinder bei einer Terminumfrage speichert, wer sie sieht und wann sie gelöscht werden. Ohne Werbung, Newsletter und Tracking.')" robots="index,follow">
     <article class="card mx-auto max-w-2xl space-y-4 p-6 leading-relaxed text-zinc-700 sm:p-8 dark:text-zinc-300">
         <h1 class="text-2xl font-medium text-zinc-900 dark:text-white">{{ __('Datenschutz') }}</h1>
 

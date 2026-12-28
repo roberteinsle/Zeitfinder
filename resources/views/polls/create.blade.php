@@ -3,9 +3,9 @@
     $detailsOpen = old('location') || old('closes_at') || old('description') || $errors->hasAny(['location', 'closes_at', 'description']);
     $settingsOpen = old('allow_maybe', '1') !== '1' || old('notify_on_vote', '0') === '1' || old('require_email', '1') !== '1';
 @endphp
-<x-layouts.app :title="__('Neue Umfrage')" robots="index,follow">
+<x-layouts.app :title="__('Terminumfrage erstellen')" :description="__('Terminumfrage kostenlos und ohne Konto erstellen: Titel eingeben, Tage oder Zeitfenster vorschlagen und den Link mit der Gruppe teilen.')" robots="index,follow">
     <div class="mx-auto max-w-3xl">
-        <h1 class="text-3xl font-medium tracking-tight">{{ __('Neue Umfrage') }}</h1>
+        <h1 class="text-3xl font-medium tracking-tight">{{ __('Neue Terminumfrage') }}</h1>
         <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ __('Schlage Termine vor und teile anschließend den Link.') }}</p>
 
         <form method="POST" action="{{ route('polls.store') }}" class="mt-8 space-y-6" novalidate>

@@ -25,7 +25,7 @@ function pollPayload(array $overrides = []): array
 }
 
 it('shows the create page', function () {
-    $this->get('/neu')->assertOk()->assertSee('Neue Umfrage');
+    $this->get('/neu')->assertOk()->assertSee('Neue Terminumfrage');
 });
 
 it('creates a poll anonymously and mails the admin link', function () {

@@ -11,6 +11,7 @@ Only these pages may be indexed:
 | Home page | `/` |
 | New poll | `/neu` |
 | Privacy | `/datenschutz` |
+| Terms of use | `/nutzungsbedingungen` |
 
 Polls (`/u/…`), sign-in, account, imprint and admin pages are always `noindex` and never appear in the sitemap. Except for the imprint they are also disallowed in `robots.txt`. Poll links stay private even when someone shares them publicly.
 
@@ -30,8 +31,8 @@ Limits: crawlers that disguise themselves as a normal browser cannot be recognis
 | --- | --- |
 | **Meta-Titel** (home page) | `<title>` and `og:title` of the home page, at most 70 characters. |
 | **Meta-Beschreibung** (home page) | `<meta name="description">` and `og:description` of the home page, at most 160 characters. Also the summary in `llms.txt` and in the structured data. |
-| **Name der Website** | Appended to other page titles ("Neue Umfrage · Zeitfinder"); `og:site_name`; name in the structured data and in `llms.txt`. |
-| **Standard-Beschreibung** | Meta description of all other pages. |
+| **Name der Website** | Appended to other page titles ("Terminumfrage erstellen · Zeitfinder"); `og:site_name`; name in the structured data and in `llms.txt`. |
+| **Standard-Beschreibung** | Meta description of pages without a description of their own (the public pages listed above have one in the code). |
 | **Betreiber (Schema.org)** | Optional. Adds an `Organization` to the structured data of the home page. |
 | **Indexierung erlauben** | Off: every page gets `noindex,nofollow`, `robots.txt` disallows everything, the sitemap is empty, `llms.txt` returns 404 and IndexNow is not used. Useful for a staging copy. |
 | **Zusätzliche Regeln für robots.txt** | Extra lines appended below the default rules, for example to block a specific AI crawler. The link **robots.txt öffnen** above the field opens the live file in a new tab. |
@@ -53,7 +54,7 @@ These responses set no cookies and have their own rate limit (60 requests per mi
 
 ## Meta tags and structured data
 
-Every public page renders title, meta description and robots tag. Indexable pages also get a canonical link and Open Graph tags. The home page additionally contains [Schema.org](https://schema.org) structured data as JSON-LD: `WebSite`, `WebApplication` (free, web-based, German) and, if set, the operator as `Organization`.
+Every public page renders title, meta description and robots tag. All pages carry Open Graph tags with a preview image (`public/og-image.png`, 1200 × 630), so links shared in messengers show a picture, title and description. For polls this is the title that is visible on the page anyway, with the general image; nothing about participants is included. Indexable pages also get a canonical link and `og:url`. The home page additionally contains [Schema.org](https://schema.org) structured data as JSON-LD: `WebSite`, `WebApplication` (free, web-based, German), `FAQPage` (the questions shown on the page) and, if set, the operator as `Organization`.
 
 ## IndexNow
 
@@ -67,4 +68,6 @@ Every public page renders title, meta description and robots tag. Indexable page
 
 ## For developers
 
-Pages are added to the sitemap through the `SitemapRegistry`, head tags come from the `PageHeadRegistry`; see [Architecture](Architecture). A page that should be indexed also needs `robots="index,follow"` on its layout component.
+Pages are added to the sitemap through the `SitemapRegistry`, head tags come from the `PageHeadRegistry`; see [Architecture](Architecture). A page that should be indexed also needs `robots="index,follow"` and its own `:description` on its layout component.
+
+The questions on the home page and their structured data share one source, `App\Support\HomeFaq`. The preview image is a screenshot of `scripts/og-image.html` (1200 × 630 pixels, after `npm ci`); its address contains a hash, so a new image is picked up at once.

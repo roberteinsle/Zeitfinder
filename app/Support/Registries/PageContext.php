@@ -11,6 +11,7 @@ final readonly class PageContext
         public ?string $routeName,
         public ?string $title,
         public string $robots,
+        public ?string $description = null,
     ) {}
 
     public function isIndexable(): bool
