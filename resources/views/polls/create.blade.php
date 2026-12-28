@@ -84,7 +84,8 @@
                             <x-field-error name="organizer_email" />
                         </div>
                     </div>
-                    <p class="text-xs text-zinc-500">{{ __('Du bekommst den Verwaltungslink per E-Mail. Ein Konto brauchst du nicht – mit Konto findest du deine Umfragen aber jederzeit wieder.') }}</p>
+                    <p class="text-xs text-zinc-500">{{ __('Du bekommst den Verwaltungslink per E-Mail. Ein Konto brauchst du nicht – mit Konto findest du deine Umfragen aber jederzeit wieder.') }}
+                        <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Mehr zum Datenschutz') }}</a></p>
                 @endauth
 
                 <details class="group border-t border-zinc-100 pt-3 dark:border-zinc-800" @if ($settingsOpen) open @endif>
