@@ -39,6 +39,10 @@ it('shows the imprint and links it on public pages', function () {
     expect($this->get('/sitemap.xml')->getContent())->toContain(route('privacy'))->not->toContain('impressum');
 });
 
+it('links the privacy notice next to the forms that ask for an email address', function (string $path) {
+    $this->get($path)->assertOk()->assertSeeInOrder(['type="email"', 'href="'.route('privacy').'"', 'Mehr zum Datenschutz', '</form>'], false);
+})->with(['/anmelden', '/neu']);
+
 it('does not hide the footer on phones', function () {
     preg_match('#<footer class="([^"]*)"#', $this->get('/')->getContent(), $match);
 

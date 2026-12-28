@@ -17,7 +17,7 @@ Edited in the admin area under **Rechtliches** (`/admin/rechtliches`). The value
 - Changes are recorded in the activity log (`legal.updated`) with field names only.
 - The fixed part of the privacy notice describes what the app does. When a feature changes which data is stored, shown or passed on, change `resources/views/legal/privacy.blade.php` in the same commit. The text is no legal advice; have it checked before publishing.
 
-Both pages are linked in the footer on every public page, on phones above the tab bar.
+Both pages are linked in the footer on every public page, on phones above the tab bar. The privacy notice is also linked next to every form that asks for an email address (sign-in, new poll, vote).
 
 ## Automatic deletion
 
