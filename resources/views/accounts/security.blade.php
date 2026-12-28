@@ -97,5 +97,14 @@
                 </form>
             @endif
         </section>
+
+        <section class="card mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+                <h2 class="font-medium">{{ __('Konto löschen') }}</h2>
+                <p class="mt-1 text-sm text-zinc-500">{{ __('Vor dem Löschen siehst du, was alles entfernt wird.') }}
+                    <a href="{{ route('privacy') }}" class="underline underline-offset-2">{{ __('Datenschutz') }}</a> · <a href="{{ route('terms') }}" class="underline underline-offset-2">{{ __('Nutzungsbedingungen') }}</a></p>
+            </div>
+            <a href="{{ route('account.delete') }}" class="btn-danger shrink-0">{{ __('Konto löschen') }}</a>
+        </section>
     </div>
 </x-layouts.app>

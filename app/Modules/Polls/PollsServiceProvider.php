@@ -9,6 +9,8 @@ use App\Modules\Polls\Actions\SendDueResults;
 use App\Modules\Polls\Enums\PollStatus;
 use App\Modules\Polls\Models\Participant;
 use App\Modules\Polls\Models\Poll;
+use App\Modules\Polls\Support\AccountPolls;
+use App\Support\Registries\AccountDataRegistry;
 use App\Support\Registries\AdminStat;
 use App\Support\Registries\AdminStatRegistry;
 use App\Support\Registries\DashboardSection;
@@ -24,7 +26,7 @@ use Illuminate\Support\ServiceProvider;
 
 class PollsServiceProvider extends ServiceProvider
 {
-    public function boot(DashboardSectionRegistry $dashboard, SitemapRegistry $sitemap, MaintenanceRegistry $maintenance, HeartbeatRegistry $heartbeat, AdminStatRegistry $stats): void
+    public function boot(DashboardSectionRegistry $dashboard, SitemapRegistry $sitemap, MaintenanceRegistry $maintenance, HeartbeatRegistry $heartbeat, AdminStatRegistry $stats, AccountDataRegistry $accountData): void
     {
         $this->loadRoutesFrom(__DIR__.'/routes.php');
 
@@ -59,6 +61,8 @@ class PollsServiceProvider extends ServiceProvider
             fn () => __('in den letzten 30 Tagen'), order: 40));
 
         $maintenance->register('polls', fn () => app(PruneOldPolls::class)());
+
+        $accountData->register('polls', AccountPolls::summary(...), AccountPolls::delete(...));
 
         // Deadlines: close polls once their time is up, then send the results mail after the delay.
         $heartbeat->register('polls.close_expired', fn () => app(CloseExpiredPolls::class)());

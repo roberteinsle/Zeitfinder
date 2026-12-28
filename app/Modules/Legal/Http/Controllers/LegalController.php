@@ -15,6 +15,14 @@ final class LegalController
         return view('legal.imprint', ['legal' => $legal]);
     }
 
+    public function terms(): View
+    {
+        return view('legal.terms', [
+            'legal' => LegalSetting::current(),
+            'months' => (int) config('zeitfinder.retention_months'),
+        ]);
+    }
+
     public function privacy(): View
     {
         return view('legal.privacy', [

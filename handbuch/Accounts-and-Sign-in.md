@@ -45,6 +45,18 @@ To protect against abuse, sign-in requests are rate-limited:
 | Two-factor code | 5 per account per minute, 10 per IP per minute |
 | Passkey endpoints | 10 per IP per minute |
 
+## Delete the account
+
+Under **Konto → Sicherheit → Konto löschen** users delete their own account. The page first lists what will be removed; the account email has to be typed in as confirmation. Deleted at once and for good:
+
+- the account with name, email address, passkeys, password and open sign-in links
+- all polls of the account, with every answer in them
+- the user's own votes in other polls
+
+Participants are not notified. Polls created without being signed in do not belong to the account; delete them through the admin link, or they disappear after the retention period. The activity log keeps an entry with counts only. Older log entries can still contain a name until they expire (see [Legal pages and data retention](Legal-and-Retention)).
+
+Admin accounts cannot delete themselves; another admin has to revoke the rights first.
+
 ## Blocked accounts
 
 Administrators can block accounts. A blocked account cannot sign in with any method and existing sessions end on the next request.

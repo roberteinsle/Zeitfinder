@@ -17,7 +17,11 @@ Edited in the admin area under **Rechtliches** (`/admin/rechtliches`). The value
 - Changes are recorded in the activity log (`legal.updated`) with field names only.
 - The fixed part of the privacy notice describes what the app does. When a feature changes which data is stored, shown or passed on, change `resources/views/legal/privacy.blade.php` in the same commit. The text is no legal advice; have it checked before publishing.
 
-Both pages are linked in the footer on every public page, on phones above the tab bar. The privacy notice is also linked next to every form that asks for an email address (sign-in, new poll, vote).
+## Terms of use
+
+Fixed text at `/nutzungsbedingungen` (`resources/views/legal/terms.blade.php`): free service, minimum age 16 for accounts and new polls, what is not allowed, liability, deletion. There is no age check. The text is no legal advice.
+
+All three pages are linked in the footer on every public page, on phones above the tab bar. The privacy notice is also linked next to every form that asks for an email address (sign-in, new poll, vote); the terms are linked at sign-in and new poll.
 
 ## Automatic deletion
 
@@ -29,7 +33,7 @@ Once a day the app deletes outdated data:
 | Activity log entries | after 6 months |
 | Sign-in links | when expired |
 
-Accounts are not deleted automatically. The period is `retention_months` in `config/zeitfinder.php`; the privacy notice shows the same number. **Deletion is final** and also applies to polls of signed-in users.
+Accounts are not deleted automatically; users [delete them themselves](Accounts-and-Sign-in#delete-the-account). The period is `retention_months` in `config/zeitfinder.php`; the privacy notice shows the same number. **Deletion is final** and also applies to polls of signed-in users.
 
 There is no scheduler container. The container health check (`/up`, every 30 seconds) starts the clean-up at most once every 24 hours, after the response; a failing task is logged, retried after an hour and never turns the health check red. Results are written to the runtime log (`Maintenance finished.`) and, as counts only, to the activity log (`maintenance.pruned`). To run it by hand:
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Accounts\Http\Controllers\AccountController;
+use App\Modules\Accounts\Http\Controllers\DeleteAccountController;
 use App\Modules\Accounts\Http\Controllers\LoginController;
 use App\Modules\Accounts\Http\Controllers\LogoutController;
 use App\Modules\Accounts\Http\Controllers\MagicLinkController;
@@ -43,6 +44,10 @@ Route::middleware('web')->group(function () {
             ->middleware('throttle:two-factor')->name('account.password.confirm');
         Route::post('/konto/passwort/abbrechen', [SecurityController::class, 'cancelPasswordLogin'])->name('account.password.cancel');
         Route::delete('/konto/passwort', [SecurityController::class, 'disablePasswordLogin'])->name('account.password.disable');
+
+        Route::get('/konto/loeschen', [DeleteAccountController::class, 'show'])->name('account.delete');
+        Route::delete('/konto', [DeleteAccountController::class, 'destroy'])
+            ->middleware('throttle:account-security')->name('account.destroy');
 
         Route::get('/konto/passkey-bestaetigen', [PasskeyStepUpController::class, 'show'])->name('passkey.step-up');
     });

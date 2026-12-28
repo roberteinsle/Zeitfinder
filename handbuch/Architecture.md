@@ -24,10 +24,11 @@ Modules never call each other's internals. They connect only through registries 
 - **`AuthMethodRegistry`** – sign-in methods shown on the login page (each with its own partial view and order).
 - **`DashboardSectionRegistry`** – sections on the account page; the Polls module contributes "my polls" and "polls I voted in".
 - **`PageHeadRegistry`** – partials rendered into `<head>` of the public layout. The layout passes a `PageContext` (route name, page title, robots value); the Seo module contributes title, description, canonical, Open Graph and JSON-LD. Without contributions the layout renders a plain title and robots tag.
-- **`SitemapRegistry`** – public, indexable pages (`SitemapEntry`: URL, title, description, change frequency, priority). The app registers the home page, the Legal module the privacy notice, the Polls module the create page. The Seo module builds the sitemap, `llms.txt` and the IndexNow submission from it without knowing the other modules.
+- **`SitemapRegistry`** – public, indexable pages (`SitemapEntry`: URL, title, description, change frequency, priority). The app registers the home page, the Legal module the privacy notice and the terms of use, the Polls module the create page. The Seo module builds the sitemap, `llms.txt` and the IndexNow submission from it without knowing the other modules.
 
-- **`FooterLinkRegistry`** – links in the footer; the Legal module contributes imprint and privacy notice.
+- **`FooterLinkRegistry`** – links in the footer; the Legal module contributes imprint, privacy notice and terms of use.
 - **`AdminStatRegistry`** – key figures on the admin dashboard (totals only, no personal data); Polls, Accounts and Notifications contribute theirs.
+- **`AccountDataRegistry`** – data of an account held by other modules: a summary shown before the account is deleted and the deletion itself. Polls contributes own polls and own votes.
 - **`MaintenanceRegistry`** – daily clean-up tasks; Polls deletes old polls, Accounts expired sign-in links, the app old activity log entries. `App\Support\Maintenance` runs them, triggered by the health check.
 - **`HeartbeatRegistry`** – small tasks that run about once a minute; Polls closes polls at their deadline and publishes `PollResultsDue` when the results email is due. `App\Support\Heartbeat` runs them, triggered by the health check.
 
