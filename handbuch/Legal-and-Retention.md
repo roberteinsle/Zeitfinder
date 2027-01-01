@@ -19,7 +19,7 @@ Edited in the admin area under **Rechtliches** (`/admin/rechtliches`). The value
 
 ## Terms of use
 
-Fixed text at `/nutzungsbedingungen` (`resources/views/legal/terms.blade.php`): free service, minimum age 16 for accounts and new polls, what is not allowed, liability, deletion. There is no age check. The text is no legal advice.
+Fixed text at `/nutzungsbedingungen` (`resources/views/legal/terms.blade.php`): free service, minimum age 16 for accounts and new polls, what is not allowed, liability, deletion. The sentence about accounts follows the registration mode. There is no age check. The text is no legal advice.
 
 All three pages are linked in the footer on every public page, on phones above the tab bar. The privacy notice is also linked next to every form that asks for an email address (sign-in, invitation request, new poll, vote); the terms are linked at sign-in, invitation request and new poll.
 

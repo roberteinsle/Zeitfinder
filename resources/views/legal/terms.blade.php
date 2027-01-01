@@ -1,12 +1,18 @@
 @php
     $h2 = 'pt-3 text-lg font-medium text-zinc-900 dark:text-white';
+    // Approved wording; the sentence about accounts depends on who may create one.
+    $account = match (\App\Support\Registration::mode()) {
+        \App\Enums\RegistrationMode::Open => __('Die Nutzung ist kostenlos, ein Konto ist freiwillig.'),
+        \App\Enums\RegistrationMode::Invite => __('Die Nutzung ist kostenlos. Abstimmen kannst du ohne Konto. Zum Erstellen von Umfragen brauchst du ein Konto, das du auf Einladung bekommst.'),
+        \App\Enums\RegistrationMode::Closed => __('Die Nutzung ist kostenlos. Abstimmen kannst du ohne Konto. Zum Erstellen von Umfragen brauchst du ein Konto.'),
+    };
 @endphp
 <x-layouts.app :title="__('Nutzungsbedingungen')" :description="__('Die Regeln für die kostenlose Terminumfrage Zeitfinder: Mindestalter, Inhalte, Verfügbarkeit, Haftung und Löschung.')" robots="index,follow">
     <article class="card mx-auto max-w-2xl space-y-4 p-6 leading-relaxed text-zinc-700 sm:p-8 dark:text-zinc-300">
         <h1 class="text-2xl font-medium text-zinc-900 dark:text-white">{{ __('Nutzungsbedingungen') }}</h1>
 
         <h2 class="{{ $h2 }}">{{ __('Worum es geht') }}</h2>
-        <p>{{ __('Mit Zeitfinder stimmst du Termine mit anderen ab. Die Nutzung ist kostenlos, ein Konto ist freiwillig. Es gibt keine Abos und keine kostenpflichtigen Funktionen.') }}
+        <p>{{ __('Mit Zeitfinder stimmst du Termine mit anderen ab.') }} {{ $account }} {{ __('Es gibt keine Abos und keine kostenpflichtigen Funktionen.') }}
             @if ($legal->hasOperator())
                 {{ __('Wer die Website betreibt, steht im') }} <a href="{{ route('imprint') }}" class="underline underline-offset-2">{{ __('Impressum') }}</a>.
             @endif
