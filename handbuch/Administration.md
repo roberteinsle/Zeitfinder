@@ -38,7 +38,7 @@ Every request whose address has been confirmed sends an email to all administrat
 
 - **Einladung senden** mails the link. If the mail server refuses it, a red message appears and the request stays unchanged. **Erneut senden** replaces the previous link. A rejected request can still be invited.
 - **Ablehnen** – the person is not notified; a link that was already sent stops working.
-- **Delete** (bin icon) removes the request at once.
+- **Delete** (bin icon) removes the request at once, whatever its status, after a confirmation. A link that was already sent stops working, and the same address can ask again immediately. An existing account is not affected. Unconfirmed requests do not block an address, so they need no deletion.
 
 Requests disappear when the invitation is accepted; for the other periods see [Legal pages and data retention](Legal-and-Retention#automatic-deletion). The activity log records decisions without names or addresses.
 

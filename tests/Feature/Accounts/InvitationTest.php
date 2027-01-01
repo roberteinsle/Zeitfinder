@@ -411,6 +411,29 @@ it('lets admins invite, resend and reject', function () {
     expect(InvitationRequest::query()->count())->toBe(0);
 });
 
+it('frees the address at once when an admin deletes the request', function (array $state) {
+    $ask = fn (string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])->post('/einladung', invitationForm());
+    foreach (range(1, 3) as $i) {
+        $ask("192.0.2.{$i}")->assertRedirect();
+    }
+    $ask('192.0.2.4')->assertTooManyRequests();
+    $request = InvitationRequest::query()->sole();
+    $request->forceFill($state)->save();
+
+    $admin = signInAsAdmin();
+    Livewire::test(ManageInvitationRequests::class)->callAction(TestAction::make('delete')->table($request))->assertHasNoActionErrors();
+    expect(InvitationRequest::query()->count())->toBe(0)->and($admin->exists)->toBeTrue();
+    auth()->logout();
+
+    $this->post('/einladung/'.str_repeat('c', 64))->assertSessionHasErrors('email');
+    $ask('192.0.2.5')->assertRedirect('/einladung')->assertSessionHas('invitation_requested', true);
+    expect(InvitationRequest::query()->sole()->status)->toBe(InvitationStatus::Unconfirmed);
+})->with([
+    'open' => [['status' => InvitationStatus::Pending, 'token_hash' => null, 'expires_at' => null]],
+    'invited' => [['status' => InvitationStatus::Invited, 'token_hash' => hash('sha256', str_repeat('c', 64)), 'expires_at' => '2099-01-01']],
+    'rejected' => [['status' => InvitationStatus::Rejected, 'token_hash' => null, 'expires_at' => null]],
+]);
+
 it('keeps the request unchanged when the mail fails or the account exists', function () {
     $request = invitationRequest();
     signInAsAdmin();

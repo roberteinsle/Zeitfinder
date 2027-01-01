@@ -95,11 +95,16 @@ class InvitationRequestResource extends Resource
                     ->modalDescription(__('Die Person bekommt keine Nachricht. Die Anfrage wird nach :days Tagen gelöscht.', ['days' => (int) config('zeitfinder.invitation_retention_days')]))
                     ->hidden(fn (InvitationRequest $record) => $record->status === InvitationStatus::Rejected)
                     ->action(fn (InvitationRequest $record) => app(RejectInvitationRequest::class)(self::actor(), $record)),
-                DeleteAction::make()->iconButton()->using(function (InvitationRequest $record): bool {
-                    app(DeleteInvitationRequest::class)(self::actor(), $record);
+                DeleteAction::make()->iconButton()
+                    ->tooltip(__('Anfrage löschen'))
+                    ->modalHeading(__('Anfrage löschen?'))
+                    ->modalDescription(fn (InvitationRequest $record) => __('Die Anfrage von :name wird endgültig gelöscht, ein schon gesendeter Link gilt dann nicht mehr. Mit :email kann sofort neu angefragt werden.', ['name' => $record->fullName(), 'email' => $record->email]))
+                    ->modalSubmitActionLabel(__('Anfrage löschen'))
+                    ->using(function (InvitationRequest $record): bool {
+                        app(DeleteInvitationRequest::class)(self::actor(), $record);
 
-                    return true;
-                }),
+                        return true;
+                    }),
             ]);
     }
 
