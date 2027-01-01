@@ -3,6 +3,7 @@
 namespace App\Modules\Accounts;
 
 use App\Models\User;
+use App\Modules\Accounts\Actions\DeleteInvitationRequest;
 use App\Modules\Accounts\Actions\PruneInvitationRequests;
 use App\Modules\Accounts\Console\ResetPasskeysCommand;
 use App\Modules\Accounts\Http\Middleware\EnsurePasskeySession;
@@ -70,7 +71,7 @@ class AccountsServiceProvider extends ServiceProvider
         RateLimiter::for('magic-link-redeem', fn (Request $request) => Limit::perMinute(10)->by('ml-redeem:'.$request->ip()));
         RateLimiter::for('invitation-request', fn (Request $request) => [
             Limit::perHour(5)->by('inv-ip:'.$request->ip()),
-            Limit::perDay(3)->by('inv-email:'.hash('sha256', EmailAddress::normalize($request->input('email')))),
+            Limit::perDay(3)->by(DeleteInvitationRequest::limitKey(EmailAddress::normalize($request->input('email')))),
         ]);
         RateLimiter::for('password-login', fn (Request $request) => [
             Limit::perMinutes(15, 5)->by('pw-email:'.hash('sha256', EmailAddress::normalize($request->input('email')))),
