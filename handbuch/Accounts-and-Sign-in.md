@@ -17,10 +17,12 @@ Existing accounts and running polls are not affected by a change, including poll
 ### Invitation
 
 1. **Einladung anfragen** (`/einladung`): first name, last name, email, phone (optional) and how you know the operator. The answer is always the same. If the address already has an account, a normal sign-in link is sent instead.
-2. The administrators get an email and decide under **Einladungen**, see [Administration](Administration#invitations).
-3. The invitation goes to the address in the request. The link works **once and for 7 days**. It shows a button (**Konto anlegen**) that creates the account and signs in.
+2. The person gets an email with a link to confirm the address (valid for 7 days). Nobody else hears about the request until then.
+3. After **E-Mail-Adresse bestätigen** the administrators get an email, and the person gets a second one: thanks, the invitation follows once it is approved.
+4. The administrators decide under **Einladungen**, see [Administration](Administration#invitations).
+5. The invitation goes to the address in the request. The link works **once and for 7 days**. It shows a button (**Konto anlegen**) that creates the account and signs in.
 
-An invitation never signs in to an account that already exists. While a request is open or an invitation is valid, further requests for the same address are ignored; after a rejection or expiry a new one can be made.
+An invitation never signs in to an account that already exists. Asking again before confirming sends a new confirmation link and makes the old one invalid. While a confirmed request is open, asking again only repeats the thank-you email; while an invitation is valid, it does nothing. After a rejection or expiry a new request can be made.
 
 ## Methods
 

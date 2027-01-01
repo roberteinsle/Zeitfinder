@@ -56,6 +56,7 @@ Legal settings: single row `legal_settings`, Filament page `app/Filament/Pages/L
 Rules that are easy to break:
 
 - Never create a `User` or let guests create polls without asking `App\Support\Registration` (`allowsSignUp()`, `isOpen()`). Texts about accounts must fit all three modes. Tests start in invite mode; use `registrationMode()` from `tests/Pest.php`.
+- Invitation requests start as `Unconfirmed`: admins see them and get mail only after the person has confirmed the address (`ConfirmInvitationRequest`). The confirmation mail goes to an unverified address, so it must not repeat anything from the form.
 - Invitation requests are personal data: no names or addresses in the activity log or in the mail to the admins.
 - The repository address comes from `SOURCE_URL` (set by the image build), never from the code.
 - Send mail through `App\Support\MailDelivery` (`canDeliver()`, `claim()` for the daily limit, `sent()`, `failed()`), so every mail leaves a log line and the `log`/`array` mailers are refused in production (they would write tokens into the log).

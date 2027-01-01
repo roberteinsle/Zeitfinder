@@ -4,6 +4,7 @@ namespace App\Modules\Accounts\Http\Controllers;
 
 use App\Modules\Accounts\Actions\AcceptInvitation;
 use App\Modules\Accounts\Actions\CompleteLogin;
+use App\Modules\Accounts\Actions\ConfirmInvitationRequest;
 use App\Modules\Accounts\Actions\RequestInvitation;
 use App\Support\EmailAddress;
 use App\Support\Registration;
@@ -17,7 +18,7 @@ class InvitationController
     {
         abort_unless(Registration::isInviteOnly(), 404);
 
-        return view('accounts.invitation-request', ['question' => Registration::acquaintanceQuestion()]);
+        return view('accounts.invitation-request', ['question' => Registration::acquaintanceQuestion(), 'hostName' => Registration::hostName()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -44,6 +45,25 @@ class InvitationController
         }
 
         return redirect()->route('invitation.request')->with('invitation_requested', true);
+    }
+
+    /** GET only shows a button, see show(). */
+    public function showConfirm(string $invitation): View
+    {
+        abort_unless(Registration::isInviteOnly(), 404);
+
+        return view('accounts.invitation-confirm', ['token' => $invitation]);
+    }
+
+    public function confirm(string $invitation, ConfirmInvitationRequest $confirm): RedirectResponse
+    {
+        abort_unless(Registration::isInviteOnly(), 404);
+
+        return $confirm($invitation)
+            ? redirect()->route('invitation.request')->with('invitation_confirmed', true)
+            : redirect()->route('invitation.request')->withErrors([
+                'link' => __('Der Link ist ungültig, abgelaufen oder wurde schon benutzt. Hast du schon bestätigt, ist alles erledigt. Sonst frag bitte noch einmal an.'),
+            ]);
     }
 
     /**

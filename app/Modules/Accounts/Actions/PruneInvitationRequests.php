@@ -17,6 +17,7 @@ final class PruneInvitationRequests
         return InvitationRequest::query()
             ->where(fn ($q) => $q->where('status', InvitationStatus::Rejected)->where('decided_at', '<', $cutoff))
             ->orWhere(fn ($q) => $q->where('status', InvitationStatus::Invited)->where('expires_at', '<', $cutoff))
+            ->orWhere(fn ($q) => $q->where('status', InvitationStatus::Unconfirmed)->where('expires_at', '<', now()))
             ->orWhere(fn ($q) => $q->where('status', InvitationStatus::Pending)
                 ->where('requested_at', '<', now()->subMonthsNoOverflow((int) config('zeitfinder.retention_months'))))
             ->delete();

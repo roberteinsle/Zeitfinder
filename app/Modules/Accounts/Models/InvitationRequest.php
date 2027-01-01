@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Somebody asks for an account. Once invited, the row also holds the hash of the link;
- * it is deleted when the invitation is accepted.
+ * Somebody asks for an account. The row also holds the hash of the link that is on its way:
+ * first to confirm the address, later the invitation. It is deleted when the invitation is
+ * accepted.
  *
  * @property int $id
  * @property string $first_name

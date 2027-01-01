@@ -34,7 +34,7 @@ Key figures: open polls, new polls, participations and fixed dates of the last 3
 
 ## Invitations
 
-Every request sends an email to all administrators (to `ADMIN_EMAIL` while there is none). It contains no personal data, only a link to **Einladungen** (`/admin/einladungen`). There:
+Every request whose address has been confirmed sends an email to all administrators (to `ADMIN_EMAIL` while there is none). It contains no personal data, only a link to **Einladungen** (`/admin/einladungen`). Unconfirmed requests are not listed. There:
 
 - **Einladung senden** mails the link. If the mail server refuses it, a red message appears and the request stays unchanged. **Erneut senden** replaces the previous link. A rejected request can still be invited.
 - **Ablehnen** – the person is not notified; a link that was already sent stops working.

@@ -32,7 +32,7 @@ Once a day the app deletes outdated data:
 | Polls with options, participants (names, email addresses) and votes | 6 months after the last proposed date, at the earliest 6 months after creation |
 | Activity log entries | after 6 months |
 | Sign-in links | when expired |
-| Invitation requests | when the invitation is accepted; 30 days after a rejection; 30 days after an invitation expired; without a decision after 6 months |
+| Invitation requests | when the invitation is accepted; 7 days after the request if the address is not confirmed; 30 days after a rejection; 30 days after an invitation expired; without a decision after 6 months |
 
 Accounts are not deleted automatically; users [delete them themselves](Accounts-and-Sign-in#delete-the-account). The period is `retention_months` in `config/zeitfinder.php`; the privacy notice shows the same number. **Deletion is final** and also applies to polls of signed-in users.
 

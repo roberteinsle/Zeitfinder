@@ -23,7 +23,7 @@
             <li>{{ __('Umfragen: Titel, Beschreibung, Ort und Termine, Name und E-Mail-Adresse der organisierenden Person.') }}</li>
             <li>{{ __('Abstimmungen: Name, E-Mail-Adresse (in Umfragen, in denen sie freiwillig ist, nur wenn angegeben) und Antworten der Teilnehmenden. Name und Antworten sind für alle sichtbar, die den Link zur Umfrage haben.') }}</li>
             @unless ($open)
-                <li>{{ __('Einladungsanfragen: Vorname, Nachname, E-Mail-Adresse, Telefonnummer (freiwillig) und deine Antwort auf die Frage, woher wir uns kennen. Das sehen nur die Administratoren dieser Website.') }}</li>
+                <li>{{ __('Einladungsanfragen: Vorname, Nachname, E-Mail-Adresse, Telefonnummer (freiwillig) und deine Antwort auf die Frage, woher wir uns kennen. Nach deiner Bestätigung der E-Mail-Adresse sehen das nur die Administratoren dieser Website.') }}</li>
             @endunless
             <li>{{ __('Konten (freiwillig): Name, E-Mail-Adresse, Zeitpunkt der letzten Anmeldung, Passkeys sowie gegebenenfalls ein Passwort (nur als nicht umkehrbarer Hash) und ein verschlüsselter Zwei-Faktor-Schlüssel.') }}</li>
             <li>{{ __('Anmeldelinks: die E-Mail-Adresse, an die ein Link angefordert wurde.') }}</li>
@@ -55,7 +55,7 @@
             <li>{{ __('Umfragen werden mit allen Namen, E-Mail-Adressen und Antworten :months Monate nach dem letzten vorgeschlagenen Termin automatisch gelöscht, frühestens :months Monate nach dem Anlegen. Organisierende können eine Umfrage oder einzelne Einträge jederzeit früher löschen.', ['months' => $months]) }}</li>
             <li>{{ __('Anmeldelinks werden spätestens zwei Tage nach der Anforderung gelöscht.') }}</li>
             @unless ($open)
-                <li>{{ __('Einladungsanfragen werden gelöscht, sobald du die Einladung annimmst. Abgelehnte Anfragen löschen wir nach :days Tagen, nicht angenommene Einladungen :days Tage nach ihrem Ablauf und Anfragen ohne Entscheidung nach :months Monaten.', ['days' => (int) config('zeitfinder.invitation_retention_days'), 'months' => $months]) }}</li>
+                <li>{{ __('Einladungsanfragen werden gelöscht, sobald du die Einladung annimmst. Anfragen mit nicht bestätigter E-Mail-Adresse löschen wir nach :confirm Tagen. Abgelehnte Anfragen löschen wir nach :days Tagen, nicht angenommene Einladungen :days Tage nach ihrem Ablauf und Anfragen ohne Entscheidung nach :months Monaten.', ['confirm' => (int) config('zeitfinder.invitation_confirm_days'), 'days' => (int) config('zeitfinder.invitation_retention_days'), 'months' => $months]) }}</li>
             @endunless
             <li>{{ __('Einträge im Aktivitätsprotokoll werden nach :months Monaten gelöscht.', ['months' => $months]) }}</li>
             <li>{{ __('Konten bleiben bestehen, bis du sie löschst. Das geht jederzeit unter „Konto → Sicherheit“. Dabei löschen wir auch deine Umfragen mit allen Antworten und deine Antworten in anderen Umfragen.') }}</li>

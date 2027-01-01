@@ -28,6 +28,10 @@ Route::middleware('web')->group(function () {
         Route::get('/einladung', [InvitationController::class, 'create'])->name('invitation.request');
         Route::post('/einladung', [InvitationController::class, 'store'])
             ->middleware('throttle:invitation-request')->name('invitation.store');
+        Route::get('/einladung/bestaetigen/{invitation}', [InvitationController::class, 'showConfirm'])
+            ->where('invitation', Tokens::PATTERN)->middleware('throttle:magic-link-redeem')->name('invitation.confirm.show');
+        Route::post('/einladung/bestaetigen/{invitation}', [InvitationController::class, 'confirm'])
+            ->where('invitation', Tokens::PATTERN)->middleware('throttle:magic-link-redeem')->name('invitation.confirm');
         Route::get('/einladung/{invitation}', [InvitationController::class, 'show'])
             ->where('invitation', Tokens::PATTERN)->middleware('throttle:magic-link-redeem')->name('invitation.show');
         Route::post('/einladung/{invitation}', [InvitationController::class, 'accept'])
