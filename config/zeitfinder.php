@@ -17,6 +17,10 @@ return [
     // Invitation links work once and this many days.
     'invitation_ttl_days' => 7,
 
+    // A request reaches the administrators once its address is confirmed. The link is valid this
+    // many days; then the request is deleted. The privacy page states this number.
+    'invitation_confirm_days' => 7,
+
     // Rejected requests and expired invitations are deleted after this many days. Requests
     // without a decision follow retention_months. The privacy page states both numbers.
     'invitation_retention_days' => 30,

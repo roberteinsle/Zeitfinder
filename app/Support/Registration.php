@@ -36,12 +36,18 @@ final class Registration
         return self::isOpen() || ($admin !== '' && hash_equals($admin, EmailAddress::normalize($email)));
     }
 
-    /** Question in the request form. Names the host only if the operator has set a name. */
+    /** Name of the person who invites, for the request form and its mails; null if none is set. */
+    public static function hostName(): ?string
+    {
+        return RegistrationSetting::current()->host_name ?: ((string) config('zeitfinder.credit.name') ?: null);
+    }
+
+    /** Question in the request form. */
     public static function acquaintanceQuestion(): string
     {
-        $name = RegistrationSetting::current()->host_name ?: (string) config('zeitfinder.credit.name');
+        $name = self::hostName();
 
-        return $name !== '' ? __('Woher kennst du :name?', ['name' => $name]) : __('Woher kennst du uns?');
+        return $name !== null ? __('Woher kennst du :name?', ['name' => $name]) : __('Woher kennst du uns?');
     }
 
     /** Public repository with the source code; null hides everything about self-hosting. */

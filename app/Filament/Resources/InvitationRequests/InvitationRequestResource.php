@@ -18,6 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
 class InvitationRequestResource extends Resource
@@ -43,6 +44,15 @@ class InvitationRequestResource extends Resource
         return $open > 0 ? (string) $open : null;
     }
 
+    /**
+     * @return Builder<InvitationRequest>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        // Whoever has not confirmed the address yet stays out of the list.
+        return InvitationRequest::query()->where('status', '!=', InvitationStatus::Unconfirmed);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -59,14 +69,14 @@ class InvitationRequestResource extends Resource
                     ->color(fn (InvitationStatus $state) => match ($state) {
                         InvitationStatus::Pending => 'warning',
                         InvitationStatus::Invited => 'success',
-                        InvitationStatus::Rejected => 'gray',
+                        InvitationStatus::Rejected, InvitationStatus::Unconfirmed => 'gray',
                     })
                     ->description(fn (InvitationRequest $record) => $record->expires_at !== null
                         ? __('Link gültig bis :date', ['date' => $record->expires_at->timezone('Europe/Berlin')->format('d.m.Y')]) : null),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('Status'))
-                    ->options(collect(InvitationStatus::cases())->mapWithKeys(fn (InvitationStatus $s) => [$s->value => $s->label()])->all()),
+                    ->options(collect([InvitationStatus::Pending, InvitationStatus::Invited, InvitationStatus::Rejected])->mapWithKeys(fn (InvitationStatus $s) => [$s->value => $s->label()])->all()),
             ])
             ->recordActions([
                 Action::make('invite')

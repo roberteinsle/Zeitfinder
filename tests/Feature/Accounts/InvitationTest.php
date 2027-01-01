@@ -10,7 +10,9 @@ use App\Models\User;
 use App\Modules\Accounts\Actions\SendInvitation;
 use App\Modules\Accounts\Enums\InvitationStatus;
 use App\Modules\Accounts\Http\Middleware\EnsurePasskeySession;
+use App\Modules\Accounts\Mail\InvitationConfirmMail;
 use App\Modules\Accounts\Mail\InvitationMail;
+use App\Modules\Accounts\Mail\InvitationReceivedMail;
 use App\Modules\Accounts\Mail\InvitationRequestedMail;
 use App\Modules\Accounts\Mail\MagicLinkMail;
 use App\Modules\Accounts\Models\InvitationRequest;
@@ -147,26 +149,94 @@ it('keeps polls that were created without an account working', function () {
 
 // --- Request ---------------------------------------------------------------------------------
 
-it('stores a request and tells the admins without personal data', function () {
-    User::factory()->admin()->create(['email' => 'admin@example.com']);
-    User::factory()->admin()->blocked()->create(['email' => 'gesperrt@example.com']);
+/** Sends the form and returns the path of the confirmation link in the mail. */
+function requestAndGetConfirmPath(array $overrides = []): string
+{
+    Mail::fake();
+    test()->post('/einladung', invitationForm($overrides))->assertRedirect('/einladung')->assertSessionHas('invitation_requested', true);
+    $url = '';
+    Mail::assertSent(InvitationConfirmMail::class, function (InvitationConfirmMail $mail) use (&$url) {
+        $url = $mail->url;
 
-    $this->followingRedirects()->post('/einladung', invitationForm())->assertOk()->assertSee('Anfrage gesendet');
+        return true;
+    });
+
+    return (string) parse_url($url, PHP_URL_PATH);
+}
+
+it('first asks only the person to confirm the address', function () {
+    User::factory()->admin()->create(['email' => 'admin@example.com']);
+
+    $path = requestAndGetConfirmPath(['first_name' => 'Gewinnspiel']);
 
     $request = InvitationRequest::query()->sole();
     expect($request->email)->toBe('max@example.com')
         ->and($request->phone)->toBeNull()
-        ->and($request->status)->toBe(InvitationStatus::Pending);
-    Mail::assertSent(InvitationRequestedMail::class, 1);
+        ->and($request->status)->toBe(InvitationStatus::Unconfirmed)
+        ->and($request->token_hash)->toBe(Tokens::hash(basename($path)));
+    Mail::assertSentCount(1);
+    // Anybody can type in any address, so the mail repeats nothing from the form.
+    Mail::assertSent(InvitationConfirmMail::class, fn (InvitationConfirmMail $mail) => $mail->hasTo('max@example.com') && ! str_contains($mail->render(), 'Gewinnspiel'));
+    $this->get('/einladung')->assertSee('Bitte bestätige deine E-Mail-Adresse');
+
+    signInAsAdmin();
+    Livewire::test(ManageInvitationRequests::class)->assertCanNotSeeTableRecords([$request]);
+    expect(InvitationRequestResource::getNavigationBadge())->toBeNull();
+});
+
+it('tells the admins and thanks the person after the confirmation, once', function () {
+    User::factory()->admin()->create(['email' => 'admin@example.com']);
+    User::factory()->admin()->blocked()->create(['email' => 'gesperrt@example.com']);
+    config(['zeitfinder.credit.name' => 'Erika Mustermann']);
+    $path = requestAndGetConfirmPath(['first_name' => 'Max [Link](https://example.org)']);
+
+    Mail::fake();
+    $this->get($path)->assertOk()->assertSee('E-Mail-Adresse bestätigen');
+    Mail::assertNothingSent();
+
+    $this->post($path)->assertRedirect('/einladung')->assertSessionHas('invitation_confirmed', true);
+    $this->get('/einladung')->assertSee('sobald Erika Mustermann die Einladung bestätigt hat');
+    $this->post($path)->assertSessionHasErrors('link');
+
+    expect(InvitationRequest::query()->sole()->status)->toBe(InvitationStatus::Pending);
+    Mail::assertSentCount(2);
     Mail::assertSent(InvitationRequestedMail::class, fn (InvitationRequestedMail $mail) => $mail->hasTo('admin@example.com')
-        && str_ends_with($mail->url, '/admin/einladungen') && ! str_contains($mail->render(), 'Mustermann'));
-    expect((string) json_encode(ActivityLog::query()->where('action', 'invitation.requested')->sole()->properties))->not->toContain('max');
+        && str_ends_with($mail->url, '/admin/einladungen') && ! str_contains($mail->render(), 'Max'));
+    Mail::assertSent(InvitationReceivedMail::class, fn (InvitationReceivedMail $mail) => $mail->hasTo('max@example.com')
+        && str_contains(html_entity_decode($mail->render()), 'sobald Erika Mustermann die Einladung bestätigt hat')
+        && ! str_contains($mail->render(), 'href="https://example.org"'));
+    expect((string) json_encode(ActivityLog::query()->where('action', 'like', 'invitation.%')->pluck('properties')))->not->toContain('max');
+});
+
+it('does not confirm with an expired, manipulated, malformed or invitation link', function () {
+    $path = requestAndGetConfirmPath();
+
+    $this->post('/einladung/bestaetigen/'.str_repeat('a', 64))->assertSessionHasErrors('link');
+    foreach ([str_repeat('a', 63), str_repeat('A', 64), ...array_map('rawurlencode', sqlInjectionPayloads())] as $token) {
+        $this->post('/einladung/bestaetigen/'.$token)->assertNotFound();
+    }
+    // The two kinds of links are not interchangeable.
+    $this->post('/einladung/'.basename($path))->assertSessionHasErrors('email');
+    $this->assertGuest();
+
+    $this->travel(7 * 24 + 1)->hours();
+    $this->post($path)->assertSessionHasErrors('link');
+    expect(InvitationRequest::query()->sole()->status)->toBe(InvitationStatus::Unconfirmed);
+});
+
+it('sends a new confirmation link when somebody asks again', function () {
+    $first = requestAndGetConfirmPath();
+    $second = requestAndGetConfirmPath(['message' => 'Noch einmal.']);
+
+    $this->post($first)->assertSessionHasErrors('link');
+    $this->post($second)->assertSessionHas('invitation_confirmed', true);
+    expect(InvitationRequest::query()->sole()->message)->toBe('Noch einmal.');
 });
 
 it('uses ADMIN_EMAIL while there is no admin account', function () {
     config(['zeitfinder.admin_email' => 'admin@example.com']);
 
-    $this->post('/einladung', invitationForm());
+    $this->post(requestAndGetConfirmPath());
 
     Mail::assertSent(InvitationRequestedMail::class, fn (InvitationRequestedMail $mail) => $mail->hasTo('admin@example.com'));
 });
@@ -213,19 +283,21 @@ it('answers people with an account the same way and mails them a sign-in link', 
 it('neither overwrites an open request nor a valid invitation', function () {
     $request = invitationRequest();
     $this->post('/einladung', invitationForm(['first_name' => 'Fremd']));
-    expect($request->refresh()->first_name)->toBe('Max');
+    expect($request->refresh()->first_name)->toBe('Max')->and($request->status)->toBe(InvitationStatus::Pending);
+    Mail::assertSent(InvitationReceivedMail::class, 1);
 
     invite($request);
     $hash = $request->refresh()->token_hash;
     $this->post('/einladung', invitationForm(['first_name' => 'Fremd']));
     expect($request->refresh()->token_hash)->toBe($hash);
+    Mail::assertNotSent(InvitationConfirmMail::class);
     Mail::assertNotSent(InvitationRequestedMail::class);
 });
 
 it('reopens rejected requests and expired invitations', function (array $state) {
     $request = invitationRequest([...$state, 'decided_at' => now()->subDays(8)]);
 
-    $this->post('/einladung', invitationForm(['message' => 'Noch einmal.']));
+    $this->post(requestAndGetConfirmPath(['message' => 'Noch einmal.']));
 
     expect($request->refresh()->status)->toBe(InvitationStatus::Pending)
         ->and($request->message)->toBe('Noch einmal.')
@@ -388,6 +460,8 @@ it('deletes requests after their period', function () {
         invitationRequest(['email' => 'b@example.com', 'status' => InvitationStatus::Invited, 'expires_at' => now()->subDays(29)]),
         invitationRequest(['email' => 'c@example.com', 'requested_at' => now()->subMonths(5)]),
     ];
+    $keep[] = invitationRequest(['email' => 'g@example.com', 'status' => InvitationStatus::Unconfirmed, 'expires_at' => now()->addHour()]);
+    invitationRequest(['email' => 'h@example.com', 'status' => InvitationStatus::Unconfirmed, 'expires_at' => now()->subHour()]);
     invitationRequest(['email' => 'd@example.com', 'status' => InvitationStatus::Rejected, 'decided_at' => now()->subDays(31)]);
     invitationRequest(['email' => 'e@example.com', 'status' => InvitationStatus::Invited, 'expires_at' => now()->subDays(31)]);
     invitationRequest(['email' => 'f@example.com', 'requested_at' => now()->subMonths(7)]);

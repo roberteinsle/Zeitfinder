@@ -10,14 +10,27 @@
     <div class="mx-auto max-w-2xl">
         @if (session('invitation_requested'))
             <div class="card p-6 text-center sm:p-10" role="status">
+                <span class="mx-auto grid size-12 place-items-center rounded-full bg-brand-50 text-ink dark:bg-brand-900/50"><x-glyph name="mail" class="size-6" /></span>
+                <h1 class="mt-4 text-2xl font-medium">{{ __('Bitte bestätige deine E-Mail-Adresse') }}</h1>
+                <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ __('Wir haben dir eine E-Mail geschickt. Öffne den Link darin, erst dann kommt deine Anfrage bei uns an. Nichts da? Schau auch im Spam-Ordner nach.') }}</p>
+                <a href="{{ route('home') }}" class="btn-secondary mt-6">{{ __('Zur Startseite') }}</a>
+            </div>
+        @elseif (session('invitation_confirmed'))
+            <div class="card p-6 text-center sm:p-10" role="status">
                 <span class="mx-auto grid size-12 place-items-center rounded-full bg-success-100 text-success-600 dark:bg-success-500/20 dark:text-success-300"><x-glyph name="check" class="size-6" /></span>
-                <h1 class="mt-4 text-2xl font-medium">{{ __('Anfrage gesendet') }}</h1>
-                <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ __('Wir sehen sie uns an. Wenn es klappt, bekommst du einen Link per E-Mail. Schau auch im Spam-Ordner nach.') }}</p>
+                <h1 class="mt-4 text-2xl font-medium">{{ __('Vielen Dank für deine Anfrage') }}</h1>
+                <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ $hostName !== null
+                    ? __('Du bekommst den Einladungslink per E-Mail, sobald :name die Einladung bestätigt hat.', ['name' => $hostName])
+                    : __('Du bekommst den Einladungslink per E-Mail, sobald wir die Einladung bestätigt haben.') }}</p>
                 <a href="{{ route('home') }}" class="btn-secondary mt-6">{{ __('Zur Startseite') }}</a>
             </div>
         @else
             <h1 class="text-3xl font-medium tracking-tight">{{ __('Einladung anfragen') }}</h1>
             <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ __('Mit einer Einladung bekommst du ein kostenloses Konto und erstellst eigene Terminumfragen. Zum Abstimmen brauchst du keine.') }}</p>
+
+            @error('link')
+                <div class="alert-error mt-6" role="alert">{{ $message }}</div>
+            @enderror
 
             <form method="POST" action="{{ route('invitation.store') }}" class="card mt-8 space-y-5 p-5 sm:p-6" novalidate>
                 @csrf
