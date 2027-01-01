@@ -79,6 +79,7 @@ Rules that are easy to break:
 - Favicons are linked with `?v=<hash>` (nginx and Cloudflare cache them as immutable); keep that when touching the layout.
 - Our icon component is `<x-glyph>`; `<x-icon>` belongs to blade-icons (Filament).
 - To create, change or delete a wiki page, change `handbuch/`; `.github/workflows/wiki.yml` publishes it from the default branch. `handbuch/Home.md` must exist, otherwise the script refuses to run.
+- Form fields have a visible label and point to their error: `<x-field-error name="x" />` renders the id `x-error` (dots become dashes), the input gets `aria-invalid` and `aria-describedby` inside `@error`.
 - Every new route needs a rate limiter; vendor routes outside `web` get `throttle:global` automatically (`AppServiceProvider`).
 - `trustHosts()` in `bootstrap/app.php` must keep trusting `localhost`: the container health check calls `http://localhost:8080/up`, and a 400 there takes the app offline (503 from Coolify). The middleware is skipped in tests, so `TrustedHostsTest` checks the patterns directly.
 - Security headers exist twice in the code: nginx sends them in the image (`Dockerfile`, `docker/nginx/hide-app-headers.conf`), `SecurityHeaders` only counts without nginx (plus CSP and the other headers). Change both.

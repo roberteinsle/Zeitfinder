@@ -20,7 +20,7 @@
                 <div>
                     <label for="title" class="label">{{ __('Titel') }}</label>
                     <input id="title" name="title" type="text" maxlength="120" required autofocus value="{{ old('title') }}"
-                           placeholder="{{ __('z. B. Teamessen im Dezember') }}" class="input @error('title') input-error @enderror">
+                           placeholder="{{ __('z. B. Teamessen im Dezember') }}" class="input @error('title') input-error @enderror" @error('title') aria-invalid="true" aria-describedby="title-error" @enderror>
                     <x-field-error name="title" />
                 </div>
                 <details class="group" @if ($detailsOpen) open @endif>
@@ -33,20 +33,20 @@
                         <div>
                             <label for="location" class="label">{{ __('Ort') }} <span class="font-normal text-zinc-400">({{ __('optional') }})</span></label>
                             <input id="location" name="location" type="text" maxlength="200" value="{{ old('location') }}"
-                                   placeholder="{{ __('z. B. Online oder Musterstraße 1') }}" class="input @error('location') input-error @enderror">
+                                   placeholder="{{ __('z. B. Online oder Musterstraße 1') }}" class="input @error('location') input-error @enderror" @error('location') aria-invalid="true" aria-describedby="location-error" @enderror>
                             <x-field-error name="location" />
                         </div>
                         <div>
                             <label for="closes_at" class="label">{{ __('Abstimmung offen bis') }} <span class="font-normal text-zinc-400">({{ __('optional') }})</span></label>
                             <input id="closes_at" name="closes_at" type="datetime-local" value="{{ old('closes_at') }}"
-                                   min="{{ \App\Modules\Polls\Support\DeadlineInput::value(now()) }}" class="input @error('closes_at') input-error @enderror" aria-describedby="closes_at_hint">
+                                   min="{{ \App\Modules\Polls\Support\DeadlineInput::value(now()) }}" class="input @error('closes_at') input-error @enderror" @error('closes_at') aria-invalid="true" @enderror aria-describedby="@error('closes_at') closes_at-error @enderror closes_at_hint">
                             <x-field-error name="closes_at" />
                             <p id="closes_at_hint" class="mt-1.5 text-xs text-zinc-500">{{ __('Danach schließt die Umfrage automatisch, und alle mit E-Mail-Adresse bekommen das Ergebnis.') }}</p>
                         </div>
                     </div>
                     <div>
                         <label for="description" class="label">{{ __('Beschreibung') }} <span class="font-normal text-zinc-400">({{ __('optional') }})</span></label>
-                        <textarea id="description" name="description" rows="3" maxlength="2000" class="input @error('description') input-error @enderror">{{ old('description') }}</textarea>
+                        <textarea id="description" name="description" rows="3" maxlength="2000" class="input @error('description') input-error @enderror" @error('description') aria-invalid="true" aria-describedby="description-error" @enderror>{{ old('description') }}</textarea>
                         <x-field-error name="description" />
                     </div>
                     </div>
@@ -67,7 +67,7 @@
                 @auth
                     <div>
                         <label for="organizer_name" class="label">{{ __('Dein Name') }}</label>
-                        <input id="organizer_name" name="organizer_name" type="text" maxlength="80" value="{{ old('organizer_name', auth()->user()->name) }}" class="input @error('organizer_name') input-error @enderror">
+                        <input id="organizer_name" name="organizer_name" type="text" maxlength="80" value="{{ old('organizer_name', auth()->user()->name) }}" class="input @error('organizer_name') input-error @enderror" @error('organizer_name') aria-invalid="true" aria-describedby="organizer_name-error" @enderror>
                         <x-field-error name="organizer_name" />
                         <p class="mt-1.5 text-xs text-zinc-500">{{ __('Benachrichtigungen gehen an :email.', ['email' => auth()->user()->email]) }}</p>
                     </div>
@@ -75,12 +75,12 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="organizer_name" class="label">{{ __('Dein Name') }}</label>
-                            <input id="organizer_name" name="organizer_name" type="text" maxlength="80" required autocomplete="name" value="{{ old('organizer_name') }}" class="input @error('organizer_name') input-error @enderror">
+                            <input id="organizer_name" name="organizer_name" type="text" maxlength="80" required autocomplete="name" value="{{ old('organizer_name') }}" class="input @error('organizer_name') input-error @enderror" @error('organizer_name') aria-invalid="true" aria-describedby="organizer_name-error" @enderror>
                             <x-field-error name="organizer_name" />
                         </div>
                         <div>
                             <label for="organizer_email" class="label">{{ __('Deine E-Mail') }}</label>
-                            <input id="organizer_email" name="organizer_email" type="email" maxlength="255" required autocomplete="email" value="{{ old('organizer_email') }}" class="input @error('organizer_email') input-error @enderror">
+                            <input id="organizer_email" name="organizer_email" type="email" maxlength="255" required autocomplete="email" value="{{ old('organizer_email') }}" class="input @error('organizer_email') input-error @enderror" @error('organizer_email') aria-invalid="true" aria-describedby="organizer_email-error" @enderror>
                             <x-field-error name="organizer_email" />
                         </div>
                     </div>

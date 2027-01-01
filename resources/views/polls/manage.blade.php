@@ -2,9 +2,14 @@
     use App\Support\DisplayTime;
     $ranked = $results->ranked();
     $participantCount = $poll->participants->count();
+    // Keep the ticks when the form comes back with an error.
+    $markedForRemoval = array_map('strval', array_filter((array) old('remove_options', []), 'is_scalar'));
 @endphp
 <x-layouts.app :title="__('Verwalten: :title', ['title' => $poll->title])">
     <x-flash />
+    @if ($errors->any() && ! $errors->has('poll'))
+        <div class="alert-error mb-6" role="alert">{{ __('Nicht gespeichert. Bitte prüfe die markierten Felder.') }} <a href="#bearbeiten" class="font-medium underline underline-offset-2">{{ __('Zum Formular') }}</a></div>
+    @endif
 
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
@@ -117,31 +122,33 @@
     @endif
 
     {{-- Edit --}}
-    <section class="mt-10">
+    <section class="mt-10 scroll-mt-20" id="bearbeiten">
         <h2 class="text-xl font-medium">{{ __('Umfrage bearbeiten') }}</h2>
-        <form method="POST" action="{{ route('polls.manage.update', $poll) }}" class="mt-4 space-y-6" novalidate>
+        <form method="POST" action="{{ route('polls.manage.update', $poll) }}" class="mt-4 space-y-6" novalidate data-confirm-removal
+              data-one="{{ __('Termin löschen?') }}" data-many="{{ __(':count Termine löschen?') }}"
+              data-votes-one="{{ __('Die Stimme dazu wird endgültig mit gelöscht.') }}" data-votes-many="{{ __('Alle :count Stimmen dazu werden endgültig mit gelöscht.') }}">
             @csrf @method('PUT')
 
             <div class="card space-y-5 p-5 sm:p-6">
                 <div>
                     <label for="title" class="label">{{ __('Titel') }}</label>
-                    <input id="title" name="title" type="text" maxlength="120" required value="{{ old('title', $poll->title) }}" class="input @error('title') input-error @enderror">
+                    <input id="title" name="title" type="text" maxlength="120" required value="{{ old('title', $poll->title) }}" class="input @error('title') input-error @enderror" @error('title') aria-invalid="true" aria-describedby="title-error" @enderror>
                     <x-field-error name="title" />
                 </div>
                 <div>
                     <label for="location" class="label">{{ __('Ort') }}</label>
-                    <input id="location" name="location" type="text" maxlength="200" value="{{ old('location', $poll->location) }}" class="input @error('location') input-error @enderror">
+                    <input id="location" name="location" type="text" maxlength="200" value="{{ old('location', $poll->location) }}" class="input @error('location') input-error @enderror" @error('location') aria-invalid="true" aria-describedby="location-error" @enderror>
                     <x-field-error name="location" />
                 </div>
                 <div>
                     <label for="description" class="label">{{ __('Beschreibung') }}</label>
-                    <textarea id="description" name="description" rows="3" maxlength="2000" class="input @error('description') input-error @enderror">{{ old('description', $poll->description) }}</textarea>
+                    <textarea id="description" name="description" rows="3" maxlength="2000" class="input @error('description') input-error @enderror" @error('description') aria-invalid="true" aria-describedby="description-error" @enderror>{{ old('description', $poll->description) }}</textarea>
                     <x-field-error name="description" />
                 </div>
                 @if ($poll->isOpen())
                     <div>
                         <label for="closes_at" class="label">{{ __('Abstimmung offen bis') }} <span class="font-normal text-zinc-400">({{ __('optional') }})</span></label>
-                        <input id="closes_at" name="closes_at" type="datetime-local" value="{{ old('closes_at', \App\Modules\Polls\Support\DeadlineInput::value($poll->closes_at)) }}" class="input @error('closes_at') input-error @enderror" aria-describedby="closes_at_hint">
+                        <input id="closes_at" name="closes_at" type="datetime-local" value="{{ old('closes_at', \App\Modules\Polls\Support\DeadlineInput::value($poll->closes_at)) }}" class="input @error('closes_at') input-error @enderror" @error('closes_at') aria-invalid="true" @enderror aria-describedby="@error('closes_at') closes_at-error @enderror closes_at_hint">
                         <x-field-error name="closes_at" />
                         <p id="closes_at_hint" class="mt-1.5 text-xs text-zinc-500">{{ __('Danach schließt die Umfrage automatisch. Das Ergebnis geht :minutes Minuten später an alle mit E-Mail-Adresse; legst du vorher den Termin fest, bekommen sie stattdessen die Termin-Mail.', ['minutes' => \App\Modules\Polls\Actions\ClosePoll::delayMinutes()]) }}</p>
                     </div>
@@ -173,7 +180,7 @@
                             <span>{{ $option->fullLabel() }}</span>
                             @if ($poll->final_option_id !== $option->id)
                                 <label class="flex items-center gap-2 text-sm text-danger-600 dark:text-danger-400">
-                                    <input type="checkbox" name="remove_options[]" value="{{ $option->id }}" class="checkbox accent-danger-600">
+                                    <input type="checkbox" name="remove_options[]" value="{{ $option->id }}" class="checkbox accent-danger-600" data-votes="{{ array_sum($results->counts[$option->id]) }}" @checked(in_array((string) $option->id, $markedForRemoval, true))>
                                     {{ __('entfernen') }}
                                 </label>
                             @endif

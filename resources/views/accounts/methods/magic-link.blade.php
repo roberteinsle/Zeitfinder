@@ -5,7 +5,7 @@
         <div>
             <label for="ml-email" class="label">{{ __('E-Mail') }}</label>
             <input id="ml-email" name="email" type="email" maxlength="255" required autocomplete="email webauthn" value="{{ old('email') }}"
-                   class="input @error('email') input-error @enderror" placeholder="erika@example.com">
+                   class="input @error('email') input-error @enderror" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror placeholder="erika@example.com">
             <x-field-error name="email" />
         </div>
         <button type="submit" class="btn-primary w-full">{{ __('Anmeldelink senden') }}</button>
