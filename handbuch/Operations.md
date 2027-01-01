@@ -15,6 +15,7 @@ All environment-specific values come from Coolify environment variables. Only `.
 | `ADMIN_EMAIL` | First administrator. |
 | `SOURCE_URL` | Public repository for the *Selbst hosten* links on the home page (`https://` only; the guide is expected in its wiki under `Self-Hosting`). The CI build sets it in the image to the repository it was built from; nothing to configure. Without it the links are hidden. |
 | `BEHIND_CLOUDFLARE` | `true` only if the server accepts web traffic exclusively via Cloudflare. The real visitor IP is then taken from `CF-Connecting-IP` for rate limits and logs. |
+| `TRUSTED_PROXY` | Where the web server takes the visitor IP from: `cloudflare` (default) or `local` for a reverse proxy without Cloudflare. |
 | `CREDIT_NAME`, `CREDIT_URL`, `CREDIT_PLACE` | Optional. Credit line in the middle of the footer ("Made with ♥️ in *place* by *name*"); the name links to the URL (only `https://`). Without a name the line is hidden. Add the variables to the compose file in Coolify as well. |
 | `DB_*` | PostgreSQL (separate Coolify resource, reached via the `coolify` network). |
 | `MAIL_*` | SMTP for magic links and notifications. `MAIL_FROM_ADDRESS` must be set. |

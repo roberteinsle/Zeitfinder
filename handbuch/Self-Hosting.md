@@ -2,6 +2,8 @@
 
 Run Zeitfinder on your own server. You decide who gets an account.
 
+New to servers? The step-by-step guide [Apps selbst hosten](https://www.einsle.com/selbst-hosten) (German) covers renting and securing a server, Coolify, domains and backups. When it says to install the app, continue here with [Coolify](#with-coolify).
+
 ## What you need
 
 - A server with Docker (a small VM is enough), or Coolify
@@ -89,7 +91,10 @@ Keep `APP_KEY` safe and never change it. Update with `docker compose pull && doc
 1. Create a PostgreSQL 18 resource.
 2. Create a *Docker Compose Empty* resource and paste `deploy/docker-compose.coolify.yml` from the repository.
 3. Set the variables: `APP_IMAGE` (see above), `APP_KEY`, `APP_URL`, `ADMIN_EMAIL`, `DB_*` and `MAIL_*`. `DB_HOST` is the internal host name of the PostgreSQL resource.
-4. Assign the domain to port 8080 and deploy.
+4. Without Cloudflare in front set `TRUSTED_PROXY=local`. Otherwise all visitors share one IP address and therefore the rate limits.
+5. Assign the domain to port 8080 and deploy.
+
+Everything worth backing up is in the PostgreSQL database, plus `APP_KEY`. The volume `app-storage` only holds sessions, cache and logs. To update, back up the database and click **Redeploy**; the newest image is pulled and migrations run by themselves.
 
 All variables are explained in [Operations](Operations#configuration-environment). Behind Cloudflare also set `BEHIND_CLOUDFLARE=true`, but only if the server accepts web traffic exclusively through Cloudflare.
 

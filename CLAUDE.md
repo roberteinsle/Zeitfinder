@@ -85,5 +85,6 @@ Rules that are easy to break:
 
 ## Deviations from the standards
 
+- `handbuch/Self-Hosting.md` links the maintainer's public hosting guide, which is shared by several apps. The app itself links only to the wiki page, so the address never appears on other installations.
 - Documentation (`handbuch/`, wiki, README, CLAUDE.md) is written in English at the maintainer's request; the UI stays German.
 - CI triggers on `main` and `master` and deploys from the repository's default branch (the repository was created with `master`).
