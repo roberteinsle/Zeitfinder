@@ -2,6 +2,8 @@
 
 Run Zeitfinder on your own server. You decide who gets an account.
 
+Zeitfinder is free software under the AGPL-3.0: you may use and adapt it at no cost. If you offer a modified version to others over a network, you must make its source code available to them (set `SOURCE_URL` to your repository).
+
 New to servers? The step-by-step guide [Apps selbst hosten](https://www.einsle.com/selbst-hosten) (German) covers renting and securing a server, Coolify, domains and backups. When it says to install the app, continue here with [Coolify](#with-coolify).
 
 ## What you need
