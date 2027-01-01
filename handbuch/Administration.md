@@ -25,10 +25,22 @@ Key figures: open polls, new polls, participations and fixed dates of the last 3
 ## Sections
 
 - **Umfragen** – all polls with status, number of options and participants; view details, open the public page, delete.
-- **Benutzer** – all accounts with admin flag, passkeys, password+2FA status, last sign-in. Actions: edit name, block/unblock, grant/revoke admin rights, delete. You cannot block, demote or delete yourself. Deleting an account here keeps its polls until the retention period ends; users who [delete their own account](Accounts-and-Sign-in#delete-the-account) remove their polls and votes as well. Accounts are only created by signing in.
+- **Einladungen** – requests for an account, see [below](#invitations). The number in the navigation counts open requests.
+- **Benutzer** – all accounts with admin flag, passkeys, password+2FA status, last sign-in. Actions: edit name, block/unblock, grant/revoke admin rights, delete. You cannot block, demote or delete yourself. Deleting an account here keeps its polls until the retention period ends; users who [delete their own account](Accounts-and-Sign-in#delete-the-account) remove their polls and votes as well. Accounts are only created through an invitation or, in open mode, by signing in.
+- **Registrierung** – who gets an account (open, invitation only, closed; see [Accounts and Sign-in](Accounts-and-Sign-in#who-gets-an-account)) and the name in the question *Woher kennst du …?* of the request form. Without a name the form uses `CREDIT_NAME`, otherwise *uns*.
 - **Rechtliches** – operator details, hoster and other providers for the imprint and the privacy notice; see [Legal pages and data retention](Legal-and-Retention).
 - **SEO** – meta title and description, indexing switch, extra `robots.txt` rules, `llms.txt` introduction and IndexNow; see [SEO](SEO).
 - **Aktivitätsprotokoll** – changes to domain data (polls created/updated/finalized/deleted, votes, sign-ins, admin actions, SEO changes and IndexNow submissions, failed mails). Secrets such as tokens and passwords are never logged. Entries are deleted after 6 months.
+
+## Invitations
+
+Every request sends an email to all administrators (to `ADMIN_EMAIL` while there is none). It contains no personal data, only a link to **Einladungen** (`/admin/einladungen`). There:
+
+- **Einladung senden** mails the link. If the mail server refuses it, a red message appears and the request stays unchanged. **Erneut senden** replaces the previous link. A rejected request can still be invited.
+- **Ablehnen** – the person is not notified; a link that was already sent stops working.
+- **Delete** (bin icon) removes the request at once.
+
+Requests disappear when the invitation is accepted; for the other periods see [Legal pages and data retention](Legal-and-Retention#automatic-deletion). The activity log records decisions without names or addresses.
 
 ## Emergency: lost passkeys
 

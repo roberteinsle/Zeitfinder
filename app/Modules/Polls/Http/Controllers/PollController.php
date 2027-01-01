@@ -10,19 +10,28 @@ use App\Modules\Polls\Support\OptionInput;
 use App\Modules\Polls\Support\PollAccess;
 use App\Modules\Polls\Support\PollResults;
 use App\Support\EmailAddress;
+use App\Support\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PollController
 {
-    public function create(): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($this->needsAccount($request)) {
+            return $this->toSignIn();
+        }
+
         return view('polls.create');
     }
 
     public function store(Request $request, CreatePoll $createPoll, PollAccess $access): RedirectResponse
     {
+        if ($this->needsAccount($request)) {
+            return $this->toSignIn();
+        }
+
         /** @var User|null $user */
         $user = $request->user();
 
@@ -73,5 +82,18 @@ class PollController
             'me' => $participant,
             'canManage' => $access->canManage($request, $poll),
         ]);
+    }
+
+    /** Creating polls without an account is only possible while the registration is open. */
+    private function needsAccount(Request $request): bool
+    {
+        return $request->user() === null && ! Registration::isOpen();
+    }
+
+    private function toSignIn(): RedirectResponse
+    {
+        redirect()->setIntendedUrl(route('polls.create'));
+
+        return redirect()->route('login')->with('status', __('Zum Erstellen einer Umfrage brauchst du ein Konto.'));
     }
 }

@@ -1,11 +1,15 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Models\User;
 use App\Modules\Notifications\Mail\PollCreatedMail;
 use App\Modules\Polls\Models\Poll;
 use Illuminate\Support\Facades\Mail;
 
-beforeEach(fn () => Mail::fake());
+beforeEach(function () {
+    Mail::fake();
+    registrationMode(RegistrationMode::Open);
+});
 
 function pollPayload(array $overrides = []): array
 {

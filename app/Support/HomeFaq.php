@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\RegistrationMode;
+
 /**
  * Questions and answers on the home page. The page and its structured data (FAQPage) both read
  * them from here, because search engines require the two to be identical. Plain text only.
@@ -13,6 +15,12 @@ final class HomeFaq
      */
     public static function entries(): array
     {
+        $account = match (Registration::mode()) {
+            RegistrationMode::Open => __('Nein, du brauchst weder zum Erstellen noch zum Abstimmen ein Konto. Mit einem Konto findest du deine Umfragen aber jederzeit wieder.'),
+            RegistrationMode::Invite => __('Zum Abstimmen nicht, dafür reicht der Link. Zum Erstellen von Umfragen brauchst du ein Konto. Das bekommst du mit einer Einladung, die du auf dieser Website anfragen kannst.'),
+            RegistrationMode::Closed => __('Zum Abstimmen nicht, dafür reicht der Link. Zum Erstellen von Umfragen brauchst du ein Konto. Neue Konten gibt es zurzeit nicht.'),
+        };
+
         return [
             [
                 'question' => __('Was kostet Zeitfinder?'),
@@ -20,7 +28,7 @@ final class HomeFaq
             ],
             [
                 'question' => __('Brauche ich ein Konto?'),
-                'answer' => __('Nein, du brauchst weder zum Erstellen noch zum Abstimmen ein Konto. Mit einem Konto findest du deine Umfragen aber jederzeit wieder.'),
+                'answer' => $account,
             ],
             [
                 'question' => __('Wie erstelle ich eine Terminumfrage?'),

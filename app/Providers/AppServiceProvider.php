@@ -3,13 +3,17 @@
 namespace App\Providers;
 
 use App\Models\ActivityLog;
+use App\Models\RegistrationSetting;
 use App\Models\User;
+use App\Modules\Accounts\Models\InvitationRequest;
 use App\Modules\Legal\Models\LegalSetting;
 use App\Modules\Polls\Models\Poll;
 use App\Modules\Seo\Models\SeoSetting;
 use App\Policies\ActivityLogPolicy;
+use App\Policies\InvitationRequestPolicy;
 use App\Policies\LegalSettingPolicy;
 use App\Policies\PollPolicy;
+use App\Policies\RegistrationSettingPolicy;
 use App\Policies\SeoSettingPolicy;
 use App\Policies\UserPolicy;
 use App\Support\Heartbeat;
@@ -72,6 +76,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ActivityLog::class, ActivityLogPolicy::class);
         Gate::policy(SeoSetting::class, SeoSettingPolicy::class);
         Gate::policy(LegalSetting::class, LegalSettingPolicy::class);
+        Gate::policy(RegistrationSetting::class, RegistrationSettingPolicy::class);
+        Gate::policy(InvitationRequest::class, InvitationRequestPolicy::class);
 
         // Public pages of routes/web.php; modules register their own pages.
         $sitemap->register('pages', fn () => [

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Modules\Notifications\Mail\FinalDateMail;
 use App\Modules\Notifications\Mail\PollClosedMail;
 use App\Modules\Notifications\Mail\PollResultsMail;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
     Mail::fake();
+    registrationMode(RegistrationMode::Open);
     $this->travelTo('2030-04-01 10:00:00');
 });
 

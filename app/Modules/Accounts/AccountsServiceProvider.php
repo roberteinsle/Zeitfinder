@@ -3,16 +3,20 @@
 namespace App\Modules\Accounts;
 
 use App\Models\User;
+use App\Modules\Accounts\Actions\PruneInvitationRequests;
 use App\Modules\Accounts\Console\ResetPasskeysCommand;
 use App\Modules\Accounts\Http\Middleware\EnsurePasskeySession;
 use App\Modules\Accounts\Models\MagicLink;
 use App\Modules\Accounts\Support\AdminBootstrap;
 use App\Support\EmailAddress;
+use App\Support\Registration;
 use App\Support\Registries\AdminStat;
 use App\Support\Registries\AdminStatRegistry;
 use App\Support\Registries\AuthMethod;
 use App\Support\Registries\AuthMethodRegistry;
 use App\Support\Registries\MaintenanceRegistry;
+use App\Support\Registries\SitemapEntry;
+use App\Support\Registries\SitemapRegistry;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -27,7 +31,7 @@ use Laravel\Passkeys\Passkeys;
 
 class AccountsServiceProvider extends ServiceProvider
 {
-    public function boot(AuthMethodRegistry $authMethods, MaintenanceRegistry $maintenance, AdminStatRegistry $stats): void
+    public function boot(AuthMethodRegistry $authMethods, MaintenanceRegistry $maintenance, AdminStatRegistry $stats, SitemapRegistry $sitemap): void
     {
         $this->loadRoutesFrom(__DIR__.'/routes.php');
 
@@ -47,6 +51,12 @@ class AccountsServiceProvider extends ServiceProvider
         // Used or expired links are worthless but still contain the address.
         $maintenance->register('magic_links', fn () => MagicLink::query()->where('expires_at', '<', now())->delete());
 
+        $maintenance->register('invitation_requests', fn () => app(PruneInvitationRequests::class)());
+
+        $sitemap->register('invitation', fn () => Registration::isInviteOnly() ? [
+            new SitemapEntry(route('invitation.request'), __('Einladung anfragen'), __('Ein Konto anfragen, um eigene Terminumfragen zu erstellen.'), 'yearly', 0.6),
+        ] : []);
+
         $this->registerRateLimiters();
         $this->registerAuthHooks();
     }
@@ -58,6 +68,10 @@ class AccountsServiceProvider extends ServiceProvider
             Limit::perHour(20)->by('ml-ip:'.$request->ip()),
         ]);
         RateLimiter::for('magic-link-redeem', fn (Request $request) => Limit::perMinute(10)->by('ml-redeem:'.$request->ip()));
+        RateLimiter::for('invitation-request', fn (Request $request) => [
+            Limit::perHour(5)->by('inv-ip:'.$request->ip()),
+            Limit::perDay(3)->by('inv-email:'.hash('sha256', EmailAddress::normalize($request->input('email')))),
+        ]);
         RateLimiter::for('password-login', fn (Request $request) => [
             Limit::perMinutes(15, 5)->by('pw-email:'.hash('sha256', EmailAddress::normalize($request->input('email')))),
             Limit::perMinute(10)->by('pw-ip:'.$request->ip()),

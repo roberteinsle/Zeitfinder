@@ -14,6 +14,17 @@ return [
 
     'magic_link_ttl_minutes' => 15,
 
+    // Invitation links work once and this many days.
+    'invitation_ttl_days' => 7,
+
+    // Rejected requests and expired invitations are deleted after this many days. Requests
+    // without a decision follow retention_months. The privacy page states both numbers.
+    'invitation_retention_days' => 30,
+
+    // Public repository of this app, for the "host it yourself" links. The image build sets it
+    // to the repository it was built from; without it the links are hidden.
+    'source_url' => env('SOURCE_URL'),
+
     'max_options_per_poll' => 60,
 
     // When a poll closes at its deadline, the results mail goes out this many minutes later.

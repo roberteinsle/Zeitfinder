@@ -21,7 +21,7 @@ Edited in the admin area under **Rechtliches** (`/admin/rechtliches`). The value
 
 Fixed text at `/nutzungsbedingungen` (`resources/views/legal/terms.blade.php`): free service, minimum age 16 for accounts and new polls, what is not allowed, liability, deletion. There is no age check. The text is no legal advice.
 
-All three pages are linked in the footer on every public page, on phones above the tab bar. The privacy notice is also linked next to every form that asks for an email address (sign-in, new poll, vote); the terms are linked at sign-in and new poll.
+All three pages are linked in the footer on every public page, on phones above the tab bar. The privacy notice is also linked next to every form that asks for an email address (sign-in, invitation request, new poll, vote); the terms are linked at sign-in, invitation request and new poll.
 
 ## Automatic deletion
 
@@ -32,6 +32,7 @@ Once a day the app deletes outdated data:
 | Polls with options, participants (names, email addresses) and votes | 6 months after the last proposed date, at the earliest 6 months after creation |
 | Activity log entries | after 6 months |
 | Sign-in links | when expired |
+| Invitation requests | when the invitation is accepted; 30 days after a rejection; 30 days after an invitation expired; without a decision after 6 months |
 
 Accounts are not deleted automatically; users [delete them themselves](Accounts-and-Sign-in#delete-the-account). The period is `retention_months` in `config/zeitfinder.php`; the privacy notice shows the same number. **Deletion is final** and also applies to polls of signed-in users.
 

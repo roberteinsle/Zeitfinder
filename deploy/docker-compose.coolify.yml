@@ -18,6 +18,8 @@ services:
       - APP_LOCALE=${APP_LOCALE:-de}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - BEHIND_CLOUDFLARE=${BEHIND_CLOUDFLARE:-false}
+      # Visitor IP for nginx: "cloudflare" (default) or "local" for a reverse proxy without Cloudflare.
+      - TRUSTED_PROXY=${TRUSTED_PROXY:-cloudflare}
       - CREDIT_NAME=${CREDIT_NAME:-}
       - CREDIT_URL=${CREDIT_URL:-}
       - CREDIT_PLACE=${CREDIT_PLACE:-}

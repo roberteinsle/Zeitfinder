@@ -1,15 +1,33 @@
 # Accounts and Sign-in
 
-Accounts are optional. With an account you find all your polls and the polls you voted in under **Konto**, and you can manage your polls without the admin link.
+Voting never needs an account. With an account you create polls, find them and the polls you voted in under **Konto**, and manage your polls without the admin link.
 
-The first sign-in with an address creates the account. Signing in and signing up are the same flow.
+## Who gets an account
+
+Administrators choose the mode under **Registrierung** (`/admin/registrierung`):
+
+| Mode | New accounts | Creating polls |
+| --- | --- | --- |
+| **Nur mit Einladung** (default) | only through an invitation | with an account |
+| **Offen** | the first sign-in with an address creates the account | also without an account |
+| **Geschlossen** | none; invitations already sent are paused | with an account |
+
+Existing accounts and running polls are not affected by a change, including polls that were created without an account. The address in `ADMIN_EMAIL` can always create its account.
+
+### Invitation
+
+1. **Einladung anfragen** (`/einladung`): first name, last name, email, phone (optional) and how you know the operator. The answer is always the same. If the address already has an account, a normal sign-in link is sent instead.
+2. The administrators get an email and decide under **Einladungen**, see [Administration](Administration#invitations).
+3. The invitation goes to the address in the request. The link works **once and for 7 days**. It shows a button (**Konto anlegen**) that creates the account and signs in.
+
+An invitation never signs in to an account that already exists. While a request is open or an invitation is valid, further requests for the same address are ignored; after a rejection or expiry a new one can be made.
 
 ## Methods
 
 ### Magic link (email)
 
 1. Enter your email on **Anmelden** (`/anmelden`) and click **Anmeldelink senden**.
-2. The answer is always the same, whether or not the address is known.
+2. The answer is always the same, whether or not the address is known. Unless the mode is **Offen**, only addresses with an account get a link.
 3. Open the link from the email and confirm with **Jetzt anmelden**. (The link only shows a button; mail scanners that pre-open links cannot sign you in.)
 
 Rules: the link is valid for 15 minutes and works once. Requesting a new link invalidates older ones; a successful sign-in removes all others. After the first sign-in by link the app offers to set up a passkey.
@@ -30,7 +48,7 @@ Signing in: email + password, then the 6-digit code. A code can be used only onc
 
 ## No magic link arrives?
 
-Check the runtime log (see [Operations](Operations#logs-and-errors)): `Mail sent.` means the mail server accepted the mail – look in the spam folder and at the sender domain's SPF/DKIM/DMARC records. `Magic link mail could not be sent.` shows the SMTP error. `Mail is not configured` means `MAIL_MAILER` is not `smtp`. No line at all means the request did not reach the app (rate limit, invalid address).
+Check the runtime log (see [Operations](Operations#logs-and-errors)): `Mail sent.` means the mail server accepted the mail – look in the spam folder and at the sender domain's SPF/DKIM/DMARC records. `Magic link mail could not be sent.` shows the SMTP error. `Mail is not configured` means `MAIL_MAILER` is not `smtp`. No line at all means the request did not reach the app (rate limit, invalid address) or the address has no account and the registration is not open.
 
 ## Limits
 
@@ -40,7 +58,8 @@ To protect against abuse, sign-in requests are rate-limited:
 | --- | --- |
 | Request magic link | 3 per address per 15 minutes, 20 per IP per hour |
 | Sign-in links for new addresses | part of the [daily email limit](Operations#rate-limits); existing accounts are exempt |
-| Open/confirm magic link | 10 per IP per minute |
+| Open/confirm magic link or invitation | 10 per IP per minute |
+| Request an invitation | 5 per IP per hour, 3 per address per day |
 | Password | 5 per address per 15 minutes, 10 per IP per minute |
 | Two-factor code | 5 per account per minute, 10 per IP per minute |
 | Passkey endpoints | 10 per IP per minute |

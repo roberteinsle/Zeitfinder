@@ -6,6 +6,7 @@ use App\Modules\Accounts\Actions\CompleteLogin;
 use App\Modules\Accounts\Actions\RedeemMagicLink;
 use App\Modules\Accounts\Actions\RequestMagicLink;
 use App\Support\EmailAddress;
+use App\Support\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,7 +23,9 @@ class MagicLinkController
         defer(fn () => app(RequestMagicLink::class)($email));
 
         return redirect()->route('login')
-            ->with('status', __('Falls die Adresse gültig ist, haben wir dir einen Anmeldelink geschickt. Er ist 15 Minuten gültig.'));
+            ->with('status', Registration::isOpen()
+                ? __('Falls die Adresse gültig ist, haben wir dir einen Anmeldelink geschickt. Er ist 15 Minuten gültig.')
+                : __('Falls es zu dieser Adresse ein Konto gibt, haben wir dir einen Anmeldelink geschickt. Er ist 15 Minuten gültig.'));
     }
 
     /**

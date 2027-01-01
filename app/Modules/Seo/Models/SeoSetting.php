@@ -26,8 +26,8 @@ class SeoSetting extends Model
 {
     public const DEFAULTS = [
         'site_name' => 'Zeitfinder',
-        'home_title' => 'Terminumfrage kostenlos und ohne Konto erstellen – Zeitfinder',
-        'home_description' => 'Kostenlose Terminumfrage ohne Konto und ohne Werbung: Termine vorschlagen, Link teilen, alle stimmen mit Ja, Nein oder „Wenn nötig“ ab.',
+        'home_title' => 'Kostenlose Terminumfrage, abstimmen ohne Konto – Zeitfinder',
+        'home_description' => 'Kostenlose Terminumfrage ohne Werbung: Termine vorschlagen, Link teilen, und alle stimmen ohne Konto mit Ja, Nein oder „Wenn nötig“ ab.',
         'default_description' => 'Zeitfinder: Termine vorschlagen, Link teilen und gemeinsam den passenden Termin finden.',
     ];
 

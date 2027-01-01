@@ -2,7 +2,7 @@
 
 ## Creating a poll (organizer)
 
-1. Open **Neue Umfrage** (`/neu`). No account is needed.
+1. Sign in and open **Neue Umfrage** (`/neu`). You get an account through an [invitation](Accounts-and-Sign-in#who-gets-an-account). If the operator has opened the registration, no account is needed.
 2. Enter a title. Under **Ort, Frist und Beschreibung** you can add a location, a description and **Abstimmung offen bis** (a deadline, German time). From the deadline on nobody can vote any more; see [Closing a poll](#closing-a-poll).
 3. Add date proposals. Each row is a date with an optional time window (*Von*/*Bis*):
    - Without a time the option is **all-day**.

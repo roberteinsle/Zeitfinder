@@ -1,11 +1,15 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Modules\Accounts\Actions\RequestMagicLink;
 use App\Modules\Notifications\Mail\PollCreatedMail;
 use App\Modules\Notifications\Support\SafeMailer;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Exception\TransportException;
+
+// Magic links go to unknown addresses only while the registration is open.
+beforeEach(fn () => registrationMode(RegistrationMode::Open));
 
 it('logs the SMTP error of a failed magic link mail without the token', function () {
     $token = str_repeat('ab', 32);

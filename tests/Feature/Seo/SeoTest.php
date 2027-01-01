@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Filament\Pages\SeoSettings;
 use App\Models\ActivityLog;
 use App\Models\User;
@@ -68,7 +69,8 @@ it('keeps non-public pages out of the index without canonical or structured data
 });
 
 it('gives every public page its own title and description', function () {
-    $pages = collect(['home', 'polls.create', 'privacy', 'terms'])->map(function (string $route) {
+    $pages = collect(['home', 'polls.create', 'invitation.request', 'privacy', 'terms'])->map(function (string $route) {
+        registrationMode($route === 'polls.create' ? RegistrationMode::Open : RegistrationMode::Invite);
         $html = $this->get(route($route))->assertOk()->getContent();
         expect(substr_count($html, '<h1'))->toBe(1);
         preg_match('/<title>(.+)<\/title>/', $html, $title);
@@ -78,8 +80,8 @@ it('gives every public page its own title and description', function () {
         return ['title' => $title[1], 'description' => $description[1]];
     });
 
-    expect($pages->pluck('title')->unique())->toHaveCount(4)
-        ->and($pages->pluck('description')->unique())->toHaveCount(4);
+    expect($pages->pluck('title')->unique())->toHaveCount(5)
+        ->and($pages->pluck('description')->unique())->toHaveCount(5);
 });
 
 it('offers a link preview image in the announced size', function () {
@@ -116,9 +118,15 @@ it('lists only public pages in the sitemap', function () {
     expect($response->getContent())
         ->toStartWith('<?xml version="1.0" encoding="UTF-8"?>')
         ->toContain('<loc>'.route('home').'</loc>')
-        ->toContain('<loc>'.route('polls.create').'</loc>')
+        ->toContain('<loc>'.route('invitation.request').'</loc>')
+        ->not->toContain('<loc>'.route('polls.create').'</loc>')
         ->toContain('<loc>'.route('privacy').'</loc>')
         ->not->toContain($poll->public_id);
+
+    registrationMode(RegistrationMode::Open);
+    expect($this->get('/sitemap.xml')->getContent())
+        ->toContain('<loc>'.route('polls.create').'</loc>')
+        ->not->toContain('<loc>'.route('invitation.request').'</loc>');
 
     expect(simplexml_load_string($response->getContent()))->not->toBeFalse();
 });
@@ -144,7 +152,7 @@ it('serves llms.txt as Markdown with the public pages', function () {
     expect($body)
         ->toStartWith('# Zeitfinder')
         ->toContain('Terminumfrage & mehr.')
-        ->toContain('('.route('polls.create').')');
+        ->toContain('('.route('invitation.request').')');
 });
 
 it('blocks everything when indexing is switched off', function () {

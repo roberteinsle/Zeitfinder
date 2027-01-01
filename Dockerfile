@@ -37,6 +37,9 @@ FROM serversideup/php:${PHP_VERSION}-fpm-nginx-alpine
 
 # Kurzer Commit-Hash für die Versionsanzeige (wird von der GitHub Action gesetzt)
 ARG GIT_SHA=unknown
+# Öffentliches Repository für die „Selbst hosten“-Links (setzt die GitHub Action)
+ARG SOURCE_URL=
+ENV SOURCE_URL=${SOURCE_URL}
 
 ENV AUTORUN_ENABLED=true \
     AUTORUN_LARAVEL_MIGRATION=true \

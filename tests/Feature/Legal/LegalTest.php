@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Filament\Pages\LegalSettings;
 use App\Models\ActivityLog;
 use App\Models\User;
@@ -27,6 +28,7 @@ it('hides the imprint until name, address and email are complete', function (str
 })->with(['operator_name', 'operator_address', 'contact_email']);
 
 it('shows the imprint and links it on public pages', function () {
+    registrationMode(RegistrationMode::Open);
     legal(['contact_phone' => '+49 30 000000']);
     [$poll] = createPoll();
 
@@ -39,15 +41,22 @@ it('shows the imprint and links it on public pages', function () {
     expect($this->get('/sitemap.xml')->getContent())->toContain(route('privacy'))->not->toContain('impressum');
 });
 
-it('links the privacy notice next to the forms that ask for an email address', function (string $path) {
+it('links the privacy notice next to the forms that ask for an email address', function (string $path, RegistrationMode $mode) {
+    registrationMode($mode);
+
     $this->get($path)->assertOk()->assertSeeInOrder(['type="email"', 'href="'.route('privacy').'"', 'Mehr zum Datenschutz', '</form>'], false);
-})->with(['/anmelden', '/neu']);
+})->with([
+    ['/anmelden', RegistrationMode::Invite],
+    ['/neu', RegistrationMode::Open],
+    ['/einladung', RegistrationMode::Invite],
+]);
 
 it('shows the terms of use with the minimum age and links them where accounts and polls are created', function () {
     legal();
 
     $this->get('/nutzungsbedingungen')->assertOk()->assertSee('ab 16 Jahren')->assertSee('href="'.route('imprint').'"', false);
-    foreach (['/anmelden', '/neu'] as $path) {
+    foreach (['/einladung' => RegistrationMode::Invite, '/anmelden' => RegistrationMode::Open, '/neu' => RegistrationMode::Open] as $path => $mode) {
+        registrationMode($mode);
         $this->get($path)->assertSeeInOrder(['type="email"', 'href="'.route('terms').'"', '</form>'], false);
     }
     expect($this->get('/sitemap.xml')->getContent())->toContain(route('terms'));

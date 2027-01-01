@@ -133,6 +133,7 @@ jobs:
           no-cache: ${{ inputs.no_cache == true }}
           build-args: |
             GIT_SHA=${{ steps.sha.outputs.short }}
+            SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
           tags: local/app:check
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -168,6 +169,7 @@ jobs:
           push: true
           build-args: |
             GIT_SHA=${{ steps.sha.outputs.short }}
+            SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

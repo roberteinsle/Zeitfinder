@@ -1,4 +1,4 @@
-@props(['name'])
+@props(['name', 'id' => null])
 @error($name)
-    <p class="field-error" role="alert">{{ $message }}</p>
+    <p @if ($id) id="{{ $id }}" @endif class="field-error" role="alert">{{ $message }}</p>
 @enderror

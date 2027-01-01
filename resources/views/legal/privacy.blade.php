@@ -1,5 +1,6 @@
 @php
     $h2 = 'pt-3 text-lg font-medium text-zinc-900 dark:text-white';
+    $open = \App\Support\Registration::isOpen();
 @endphp
 <x-layouts.app :title="__('Datenschutz')" :description="__('Welche Daten Zeitfinder bei einer Terminumfrage speichert, wer sie sieht und wann sie gelöscht werden. Ohne Werbung, Newsletter und Tracking.')" robots="index,follow">
     <article class="card mx-auto max-w-2xl space-y-4 p-6 leading-relaxed text-zinc-700 sm:p-8 dark:text-zinc-300">
@@ -21,6 +22,9 @@
         <ul class="list-disc space-y-2 pl-5">
             <li>{{ __('Umfragen: Titel, Beschreibung, Ort und Termine, Name und E-Mail-Adresse der organisierenden Person.') }}</li>
             <li>{{ __('Abstimmungen: Name, E-Mail-Adresse (in Umfragen, in denen sie freiwillig ist, nur wenn angegeben) und Antworten der Teilnehmenden. Name und Antworten sind für alle sichtbar, die den Link zur Umfrage haben.') }}</li>
+            @unless ($open)
+                <li>{{ __('Einladungsanfragen: Vorname, Nachname, E-Mail-Adresse, Telefonnummer (freiwillig) und deine Antwort auf die Frage, woher wir uns kennen. Das sehen nur die Administratoren dieser Website.') }}</li>
+            @endunless
             <li>{{ __('Konten (freiwillig): Name, E-Mail-Adresse, Zeitpunkt der letzten Anmeldung, Passkeys sowie gegebenenfalls ein Passwort (nur als nicht umkehrbarer Hash) und ein verschlüsselter Zwei-Faktor-Schlüssel.') }}</li>
             <li>{{ __('Anmeldelinks: die E-Mail-Adresse, an die ein Link angefordert wurde.') }}</li>
             <li>{{ __('Aktivitätsprotokoll: Änderungen an Umfragen, Abstimmungen und Konten mit Zeitpunkt, IP-Adresse und gegebenenfalls Name oder E-Mail-Adresse, um Fehler und Missbrauch aufzuklären.') }}</li>
@@ -28,8 +32,8 @@
         </ul>
 
         <h2 class="{{ $h2 }}">{{ __('Zwecke und Rechtsgrundlagen') }}</h2>
-        <p>{{ __('Umfragen, Abstimmungen, Konten und die dazugehörigen E-Mails verarbeiten wir, um den gewünschten Dienst bereitzustellen (Art. 6 Abs. 1 Buchst. b DSGVO). Protokolle dienen dem sicheren Betrieb und der Abwehr von Missbrauch; das ist unser berechtigtes Interesse (Art. 6 Abs. 1 Buchst. f DSGVO).') }}</p>
-        <p>{{ __('Du bist nicht verpflichtet, Daten anzugeben. Ohne Namen kannst du aber nicht abstimmen und ohne Name und E-Mail-Adresse keine Umfrage anlegen. Die E-Mail-Adresse ist beim Abstimmen Pflicht, außer die organisierende Person hat sie für ihre Umfrage freigestellt. Eine automatisierte Entscheidungsfindung oder Profilbildung findet nicht statt.') }}</p>
+        <p>{{ __('Umfragen, Abstimmungen, Einladungsanfragen, Konten und die dazugehörigen E-Mails verarbeiten wir, um den gewünschten Dienst bereitzustellen (Art. 6 Abs. 1 Buchst. b DSGVO). Protokolle dienen dem sicheren Betrieb und der Abwehr von Missbrauch; das ist unser berechtigtes Interesse (Art. 6 Abs. 1 Buchst. f DSGVO).') }}</p>
+        <p>{{ __('Du bist nicht verpflichtet, Daten anzugeben. Ohne Namen kannst du aber nicht abstimmen und ohne Name und E-Mail-Adresse weder eine Einladung anfragen noch eine Umfrage anlegen. Die E-Mail-Adresse ist beim Abstimmen Pflicht, außer die organisierende Person hat sie für ihre Umfrage freigestellt. Eine automatisierte Entscheidungsfindung oder Profilbildung findet nicht statt.') }}</p>
 
         <h2 class="{{ $h2 }}">{{ __('Kalender-Knöpfe in E-Mails') }}</h2>
         <p>{{ __('E-Mails mit einem Termin enthalten Knöpfe, um ihn in Google Kalender oder Outlook einzutragen. Erst wenn du einen davon anklickst, öffnet sich die Seite des jeweiligen Anbieters (Google oder Microsoft) mit Titel, Zeit, Ort, Beschreibung und Link der Umfrage. Namen, E-Mail-Adressen oder Antworten werden dabei nicht übertragen. Für diese Verarbeitung ist der jeweilige Anbieter verantwortlich. Der Knopf für Apple Kalender und die angehängte Datei „termin.ics“ laufen nur über diese Website.') }}</p>
@@ -50,6 +54,9 @@
         <ul class="list-disc space-y-2 pl-5">
             <li>{{ __('Umfragen werden mit allen Namen, E-Mail-Adressen und Antworten :months Monate nach dem letzten vorgeschlagenen Termin automatisch gelöscht, frühestens :months Monate nach dem Anlegen. Organisierende können eine Umfrage oder einzelne Einträge jederzeit früher löschen.', ['months' => $months]) }}</li>
             <li>{{ __('Anmeldelinks werden spätestens zwei Tage nach der Anforderung gelöscht.') }}</li>
+            @unless ($open)
+                <li>{{ __('Einladungsanfragen werden gelöscht, sobald du die Einladung annimmst. Abgelehnte Anfragen löschen wir nach :days Tagen, nicht angenommene Einladungen :days Tage nach ihrem Ablauf und Anfragen ohne Entscheidung nach :months Monaten.', ['days' => (int) config('zeitfinder.invitation_retention_days'), 'months' => $months]) }}</li>
+            @endunless
             <li>{{ __('Einträge im Aktivitätsprotokoll werden nach :months Monaten gelöscht.', ['months' => $months]) }}</li>
             <li>{{ __('Konten bleiben bestehen, bis du sie löschst. Das geht jederzeit unter „Konto → Sicherheit“. Dabei löschen wir auch deine Umfragen mit allen Antworten und deine Antworten in anderen Umfragen.') }}</li>
             <li>{{ __('Server-Protokolle werden nur so lange aufbewahrt, wie es für den sicheren Betrieb nötig ist.') }}</li>
