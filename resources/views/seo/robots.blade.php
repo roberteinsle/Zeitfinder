@@ -4,6 +4,7 @@ Disallow: /admin
 Disallow: /u/
 Disallow: /konto
 Disallow: /anmelden
+Disallow: /einladung/
 @if ($settings->robots_extra)
 {!! $settings->robots_extra !!}
 @endif
@@ -15,6 +16,7 @@ Disallow: /admin
 Disallow: /u/
 Disallow: /konto
 Disallow: /anmelden
+Disallow: /einladung/
 
 Sitemap: {!! route('seo.sitemap') !!}
 @else

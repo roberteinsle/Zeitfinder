@@ -5,12 +5,14 @@ namespace App\Modules\Accounts\Actions;
 use App\Models\User;
 use App\Modules\Accounts\Models\MagicLink;
 use App\Support\ActivityLogger;
+use App\Support\Registration;
 use App\Support\Tokens;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Redeems a magic link atomically and returns the (possibly new) user.
+ * Redeems a magic link atomically and returns the user. Creates the account on the first
+ * sign-in if the registration is open.
  */
 final class RedeemMagicLink
 {
@@ -39,6 +41,10 @@ final class RedeemMagicLink
             $email = (string) MagicLink::query()->where('token_hash', $hash)->value('email');
 
             $user = User::query()->where('email', $email)->first();
+
+            if ($user === null && ! Registration::allowsSignUp($email)) {
+                return null;
+            }
 
             if ($user === null) {
                 $user = User::query()->create([

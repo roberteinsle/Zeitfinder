@@ -59,7 +59,7 @@
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="{{ __('Zeitfinder: kostenlose Terminumfrage ohne Konto') }}">
+    <meta property="og:image:alt" content="{{ __('Zeitfinder: kostenlose Terminumfrage, abstimmen ohne Konto') }}">
     <meta name="twitter:card" content="summary_large_image">
 @if ($indexable && $isHome)
     {{-- JSON data block (not executed); JSON_HEX_TAG keeps "</script>" out of the content. --}}

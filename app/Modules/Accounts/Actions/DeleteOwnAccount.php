@@ -3,6 +3,7 @@
 namespace App\Modules\Accounts\Actions;
 
 use App\Models\User;
+use App\Modules\Accounts\Models\InvitationRequest;
 use App\Modules\Accounts\Models\MagicLink;
 use App\Support\ActivityLogger;
 use App\Support\Registries\AccountDataRegistry;
@@ -30,6 +31,7 @@ final class DeleteOwnAccount
         DB::transaction(function () use ($user) {
             $deleted = $this->data->delete($user);
             MagicLink::query()->where('email', $user->email)->delete();
+            InvitationRequest::query()->where('email', $user->email)->delete();
 
             // Counts only: the entry outlives the account and must not name the person.
             $this->activity->log('user.deleted_own_account', $user, ['deleted' => $deleted], $user->id);

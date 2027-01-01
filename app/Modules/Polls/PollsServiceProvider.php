@@ -10,6 +10,7 @@ use App\Modules\Polls\Enums\PollStatus;
 use App\Modules\Polls\Models\Participant;
 use App\Modules\Polls\Models\Poll;
 use App\Modules\Polls\Support\AccountPolls;
+use App\Support\Registration;
 use App\Support\Registries\AccountDataRegistry;
 use App\Support\Registries\AdminStat;
 use App\Support\Registries\AdminStatRegistry;
@@ -68,10 +69,11 @@ class PollsServiceProvider extends ServiceProvider
         $heartbeat->register('polls.close_expired', fn () => app(CloseExpiredPolls::class)());
         $heartbeat->register('polls.send_results', fn () => app(SendDueResults::class)());
 
-        // Only the create page is public; polls themselves are never indexed.
-        $sitemap->register('polls', fn () => [
+        // Only the create page is public, and only while it works without an account; polls
+        // themselves are never indexed.
+        $sitemap->register('polls', fn () => Registration::isOpen() ? [
             new SitemapEntry(route('polls.create'), __('Terminumfrage erstellen'), __('Termine vorschlagen und eine Terminumfrage ohne Konto anlegen.'), 'monthly', 0.8),
-        ]);
+        ] : []);
 
         // The account page shows the user's polls through the dashboard registry.
         $dashboard->register(new DashboardSection(

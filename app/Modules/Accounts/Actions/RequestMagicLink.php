@@ -6,15 +6,16 @@ use App\Models\User;
 use App\Modules\Accounts\Mail\MagicLinkMail;
 use App\Modules\Accounts\Models\MagicLink;
 use App\Support\MailDelivery;
+use App\Support\Registration;
 use App\Support\Tokens;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * Creates a one-time sign-in link and mails it. Works for new and existing
- * addresses alike (the first sign-in creates the account), so the response never
- * reveals whether an account exists.
+ * Creates a one-time sign-in link and mails it. New addresses only get one while the
+ * registration is open (the first sign-in creates the account). Runs after the response,
+ * which never reveals whether an account exists.
  */
 final class RequestMagicLink
 {
@@ -25,6 +26,9 @@ final class RequestMagicLink
         // Existing accounts always get their link, so a used-up daily limit locks nobody out.
         // Runs after the response, so the difference is not visible from outside.
         $hasAccount = User::query()->where('email', $email)->exists();
+        if (! $hasAccount && ! Registration::allowsSignUp($email)) {
+            return;
+        }
         if (! $this->delivery->claim('magic_link', essential: true, always: $hasAccount)) {
             return;
         }

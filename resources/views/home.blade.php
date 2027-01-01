@@ -1,4 +1,9 @@
 @php
+    $registration = \App\Support\Registration::mode();
+    $open = $registration === \App\Enums\RegistrationMode::Open;
+    $invite = $registration === \App\Enums\RegistrationMode::Invite;
+    $sourceUrl = \App\Support\Registration::sourceUrl();
+    $guideUrl = \App\Support\Registration::selfHostingUrl();
     $sample = [
         [__('Di, 6. Mai'), '19:00', 4, 1, 0],
         [__('Do, 8. Mai'), '19:00', 3, 1, 1],
@@ -10,16 +15,27 @@
 
     <section class="grid gap-10 rounded-3xl bg-zinc-100 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1fr_22rem] lg:items-center dark:bg-zinc-900">
         <div class="max-w-2xl">
-            <p class="eyebrow">{{ __('Kostenlos · ohne Konto · ohne Werbung') }}</p>
+            <p class="eyebrow">{{ $open ? __('Kostenlos · ohne Konto · ohne Werbung') : __('Kostenlos · abstimmen ohne Konto · ohne Werbung') }}</p>
             <h1 class="mt-6 text-4xl leading-[1.05] font-normal tracking-wide text-balance uppercase sm:text-6xl">{{ __('Den passenden Termin finden – ohne Hin und Her.') }}</h1>
             <p class="mt-6 max-w-xl text-lg text-zinc-700 text-pretty dark:text-zinc-300">{{ __('Zeitfinder ist eine kostenlose Terminumfrage für Vereine, Familien, Freundeskreise und Teams. Termine vorschlagen, Link teilen, alle kreuzen an – und du siehst sofort, wann es am besten passt.') }}</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="{{ route('polls.create') }}" class="btn-primary min-h-12 px-6 text-base">
-                    <x-glyph name="plus" /> {{ __('Umfrage erstellen') }}
-                </a>
-                @guest
-                    <a href="{{ route('login') }}" class="btn-secondary min-h-12 px-6 text-base">{{ __('Anmelden (optional)') }}</a>
-                @endguest
+                @if ($open || auth()->check())
+                    <a href="{{ route('polls.create') }}" class="btn-primary min-h-12 px-6 text-base">
+                        <x-glyph name="plus" /> {{ __('Umfrage erstellen') }}
+                    </a>
+                    @guest
+                        <a href="{{ route('login') }}" class="btn-secondary min-h-12 px-6 text-base">{{ __('Anmelden (optional)') }}</a>
+                    @endguest
+                @else
+                    @if ($invite)
+                        <a href="{{ route('invitation.request') }}" class="btn-primary min-h-12 px-6 text-base"><x-glyph name="mail" /> {{ __('Einladung anfragen') }}</a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn-primary min-h-12 px-6 text-base">{{ __('Anmelden') }}</a>
+                    @endif
+                    @if ($sourceUrl)
+                        <a href="#nutzen" class="btn-secondary min-h-12 px-6 text-base">{{ __('Selbst hosten') }}</a>
+                    @endif
+                @endif
             </div>
         </div>
 
@@ -75,6 +91,33 @@
             <span class="cell-no inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium"><x-glyph name="x" class="size-4" />{{ __('Nein') }}</span>
         </div>
     </section>
+
+    @if (($invite && auth()->guest()) || $sourceUrl)
+        <section id="nutzen" class="mt-12 scroll-mt-20" aria-labelledby="nutzen-titel">
+            <h2 id="nutzen-titel" class="text-xl font-medium">{{ __('So nutzt du Zeitfinder') }}</h2>
+            <div class="mt-4 grid gap-4 sm:auto-cols-fr sm:grid-flow-col">
+                @if ($invite && auth()->guest())
+                    <div class="card flex flex-col items-start p-6">
+                        <span class="grid size-10 place-items-center rounded-xl bg-foam text-night"><x-glyph name="mail" /></span>
+                        <h3 class="mt-4 text-lg font-medium">{{ __('Mit Einladung') }}</h3>
+                        <p class="mt-1.5 mb-5 text-zinc-600 dark:text-zinc-400">{{ __('Du bekommst ein kostenloses Konto auf dieser Website und erstellst sofort eigene Umfragen. Frag kurz an, den Link schicken wir dir per E-Mail.') }}</p>
+                        <a href="{{ route('invitation.request') }}" class="btn-secondary mt-auto min-h-11">{{ __('Einladung anfragen') }}</a>
+                    </div>
+                @endif
+                @if ($sourceUrl)
+                    <div class="card flex flex-col items-start p-6">
+                        <span class="grid size-10 place-items-center rounded-xl bg-apricot text-night"><x-glyph name="home" /></span>
+                        <h3 class="mt-4 text-lg font-medium">{{ __('Selbst hosten') }}</h3>
+                        <p class="mt-1.5 mb-5 text-zinc-600 dark:text-zinc-400">{{ __('Du betreibst Zeitfinder auf deinem eigenen Server und bestimmst selbst, wer ein Konto bekommt. Der Quelltext liegt auf GitHub.') }}</p>
+                        <div class="mt-auto flex flex-wrap gap-2">
+                            <a href="{{ $guideUrl }}" rel="noopener" class="btn-secondary min-h-11">{{ __('Zur Anleitung') }}</a>
+                            <a href="{{ $sourceUrl }}" rel="noopener" class="btn-ghost min-h-11">{{ __('Quelltext auf GitHub') }}</a>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
 
     <section class="mt-12" aria-labelledby="fragen">
         <h2 id="fragen" class="text-xl font-medium">{{ __('Häufige Fragen') }}</h2>

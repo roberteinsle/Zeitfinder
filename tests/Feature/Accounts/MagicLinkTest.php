@@ -1,12 +1,16 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Models\User;
 use App\Modules\Accounts\Mail\MagicLinkMail;
 use App\Modules\Accounts\Models\MagicLink;
 use App\Support\Tokens;
 use Illuminate\Support\Facades\Mail;
 
-beforeEach(fn () => Mail::fake());
+beforeEach(function () {
+    Mail::fake();
+    registrationMode(RegistrationMode::Open);
+});
 
 function requestLink(string $email): string
 {

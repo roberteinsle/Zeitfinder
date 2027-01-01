@@ -9,6 +9,10 @@
     @php
         $headContext = new \App\Support\Registries\PageContext(request()->route()?->getName(), $title ?? null, $robots ?? 'noindex', $description ?? null);
         $headParts = app(\App\Support\Registries\PageHeadRegistry::class)->all();
+        // Guests can create a poll only while the registration is open.
+        $registration = \App\Support\Registration::mode();
+        $canCreate = auth()->check() || $registration === \App\Enums\RegistrationMode::Open;
+        $canRequest = ! $canCreate && $registration === \App\Enums\RegistrationMode::Invite;
         $faviconVersion = substr((string) md5_file(public_path('favicon.svg')), 0, 8);
     @endphp
     @forelse ($headParts as $part)
@@ -35,7 +39,11 @@
                 @auth
                     <a href="{{ route('account') }}" class="btn-ghost">{{ __('Meine Umfragen') }}</a>
                 @endauth
-                <a href="{{ route('polls.create') }}" class="btn-primary ml-2"><x-glyph name="plus" class="size-4" />{{ __('Neue Umfrage') }}</a>
+                @if ($canCreate)
+                    <a href="{{ route('polls.create') }}" class="btn-primary ml-2"><x-glyph name="plus" class="size-4" />{{ __('Neue Umfrage') }}</a>
+                @elseif ($canRequest)
+                    <a href="{{ route('invitation.request') }}" class="btn-primary ml-2">{{ __('Einladung anfragen') }}</a>
+                @endif
             </nav>
 
             <div class="flex items-center gap-1">
@@ -72,10 +80,14 @@
 
     {{-- Mobile: bottom tab bar with the main areas --}}
     <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden dark:border-zinc-800 dark:bg-zinc-950/95" aria-label="{{ __('Hauptnavigation') }}">
-        <div class="grid grid-cols-3">
+        <div @class(['grid', 'grid-cols-3' => $canCreate || $canRequest, 'grid-cols-2' => ! $canCreate && ! $canRequest])>
             @php $tab = 'flex flex-col items-center gap-1 py-2.5 text-xs font-medium'; @endphp
             <a href="{{ route('home') }}" class="{{ $tab }} {{ request()->routeIs('home') ? 'text-ink' : 'text-zinc-500' }}"><x-glyph name="home" class="size-6" />{{ __('Start') }}</a>
-            <a href="{{ route('polls.create') }}" class="{{ $tab }} {{ request()->routeIs('polls.create') ? 'text-ink' : 'text-zinc-500' }}"><x-glyph name="plus" class="size-6" />{{ __('Neu') }}</a>
+            @if ($canCreate)
+                <a href="{{ route('polls.create') }}" class="{{ $tab }} {{ request()->routeIs('polls.create') ? 'text-ink' : 'text-zinc-500' }}"><x-glyph name="plus" class="size-6" />{{ __('Neu') }}</a>
+            @elseif ($canRequest)
+                <a href="{{ route('invitation.request') }}" class="{{ $tab }} {{ request()->routeIs('invitation.request') ? 'text-ink' : 'text-zinc-500' }}"><x-glyph name="mail" class="size-6" />{{ __('Einladung') }}</a>
+            @endif
             <a href="{{ auth()->check() ? route('account') : route('login') }}" class="{{ $tab }} {{ request()->routeIs('account*', 'login') ? 'text-ink' : 'text-zinc-500' }}"><x-glyph name="user" class="size-6" />{{ auth()->check() ? __('Konto') : __('Anmelden') }}</a>
         </div>
     </nav>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Models\User;
 use App\Modules\Notifications\Mail\FinalDateMail;
 use App\Modules\Notifications\Mail\NewVoteMail;
@@ -10,7 +11,10 @@ use App\Modules\Polls\Models\Poll;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
-beforeEach(fn () => Mail::fake());
+beforeEach(function () {
+    Mail::fake();
+    registrationMode(RegistrationMode::Open);
+});
 
 /**
  * @return array<int, string>

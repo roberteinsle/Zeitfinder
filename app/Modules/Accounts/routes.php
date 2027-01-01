@@ -2,6 +2,7 @@
 
 use App\Modules\Accounts\Http\Controllers\AccountController;
 use App\Modules\Accounts\Http\Controllers\DeleteAccountController;
+use App\Modules\Accounts\Http\Controllers\InvitationController;
 use App\Modules\Accounts\Http\Controllers\LoginController;
 use App\Modules\Accounts\Http\Controllers\LogoutController;
 use App\Modules\Accounts\Http\Controllers\MagicLinkController;
@@ -23,6 +24,14 @@ Route::middleware('web')->group(function () {
             ->where('token', Tokens::PATTERN)->middleware('throttle:magic-link-redeem')->name('magic-link.show');
         Route::post('/anmelden/link/{token}', [MagicLinkController::class, 'redeem'])
             ->where('token', Tokens::PATTERN)->middleware('throttle:magic-link-redeem')->name('magic-link.redeem');
+
+        Route::get('/einladung', [InvitationController::class, 'create'])->name('invitation.request');
+        Route::post('/einladung', [InvitationController::class, 'store'])
+            ->middleware('throttle:invitation-request')->name('invitation.store');
+        Route::get('/einladung/{invitation}', [InvitationController::class, 'show'])
+            ->where('invitation', Tokens::PATTERN)->middleware('throttle:magic-link-redeem')->name('invitation.show');
+        Route::post('/einladung/{invitation}', [InvitationController::class, 'accept'])
+            ->where('invitation', Tokens::PATTERN)->middleware('throttle:magic-link-redeem')->name('invitation.accept');
 
         Route::post('/anmelden/passwort', [PasswordLoginController::class, 'store'])
             ->middleware('throttle:password-login')->name('login.password');

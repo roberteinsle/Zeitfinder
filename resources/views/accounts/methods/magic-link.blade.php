@@ -9,7 +9,9 @@
             <x-field-error name="email" />
         </div>
         <button type="submit" class="btn-primary w-full">{{ __('Anmeldelink senden') }}</button>
-        <p class="text-xs text-zinc-500">{{ __('Beim ersten Mal legen wir damit dein Konto an und speichern deine E-Mail-Adresse.') }}
+        <p class="text-xs text-zinc-500">{{ \App\Support\Registration::isOpen()
+                ? __('Beim ersten Mal legen wir damit dein Konto an und speichern deine E-Mail-Adresse.')
+                : __('Der Link kommt nur an, wenn es zu deiner Adresse ein Konto gibt.') }}
             <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Mehr zum Datenschutz') }}</a>.
             {{ __('Es gelten die') }} <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Nutzungsbedingungen') }}</a> {{ __('(ab 16 Jahren).') }}</p>
     </form>

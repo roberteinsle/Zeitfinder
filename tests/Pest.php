@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\RegistrationMode;
+use App\Models\RegistrationSetting;
 use App\Models\User;
 use App\Modules\Polls\Actions\CreatePoll;
 use App\Modules\Polls\Models\Poll;
@@ -25,6 +27,12 @@ function sqlInjectionPayloads(): array
     $payloads = ["' OR '1'='1", "' OR 1=1 --", "admin'--", "'; DROP TABLE users; --", '" OR ""="', "1' UNION SELECT NULL--"];
 
     return [...$payloads, ...array_map('rawurlencode', $payloads)];
+}
+
+/** New installations are invite-only; most tests of the forms use the open mode. */
+function registrationMode(RegistrationMode $mode): void
+{
+    RegistrationSetting::current()->update(['mode' => $mode]);
 }
 
 /**

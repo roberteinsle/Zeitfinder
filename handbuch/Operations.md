@@ -13,6 +13,7 @@ All environment-specific values come from Coolify environment variables. Only `.
 | `APP_URL` | Public base URL. **All links in emails are built from it**, never from the request's Host header. Also the passkey relying party (domain). |
 | `APP_KEY` | Encryption key. Never change it in production (encrypted TOTP secrets and cookies depend on it). |
 | `ADMIN_EMAIL` | First administrator. |
+| `SOURCE_URL` | Public repository for the *Selbst hosten* links on the home page (`https://` only; the guide is expected in its wiki under `Self-Hosting`). The CI build sets it in the image to the repository it was built from; nothing to configure. Without it the links are hidden. |
 | `BEHIND_CLOUDFLARE` | `true` only if the server accepts web traffic exclusively via Cloudflare. The real visitor IP is then taken from `CF-Connecting-IP` for rate limits and logs. |
 | `CREDIT_NAME`, `CREDIT_URL`, `CREDIT_PLACE` | Optional. Credit line in the middle of the footer ("Made with ♥️ in *place* by *name*"); the name links to the URL (only `https://`). Without a name the line is hidden. Add the variables to the compose file in Coolify as well. |
 | `DB_*` | PostgreSQL (separate Coolify resource, reached via the `coolify` network). |
@@ -69,7 +70,7 @@ Every page carries CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosnif
 
 Every route has a rate limit (baseline 300 requests per minute per IP). Stricter limits: poll creation 20/hour per IP and 100/day per user, voting 20/minute and 200/day per IP (`VOTES_PER_DAY`), edit-link emails after repeated votes 3/hour per address, secret admin/edit links 20/minute per IP, management 60/minute per IP, crawler files (`sitemap.xml`, `robots.txt`, `llms.txt`, IndexNow key) 60/minute per IP, IndexNow submissions at most one per 10 minutes, plus the sign-in limits in [Accounts and Sign-in](Accounts-and-Sign-in). A poll accepts at most 500 participants.
 
-All emails together are limited to 2000 within 24 hours (`MAIL_DAILY_LIMIT`). Emails about new polls and votes may use half of that; the rest is reserved for the final date, results and sign-in links. Sign-in links for existing accounts are always sent. When the limit is reached, the runtime log says `Daily mail limit reached`, and unsent notifications count as failed emails on the admin dashboard. Polls and votes are saved as usual.
+All emails together are limited to 2000 within 24 hours (`MAIL_DAILY_LIMIT`). Emails about new polls, votes and invitation requests may use half of that; the rest is reserved for the final date, results, invitations and sign-in links. Sign-in links for existing accounts are always sent. When the limit is reached, the runtime log says `Daily mail limit reached`, and unsent notifications count as failed emails on the admin dashboard. Polls and votes are saved as usual.
 
 ## Local development
 

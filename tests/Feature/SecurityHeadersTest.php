@@ -10,7 +10,7 @@ it('sends security headers', function (string $path) {
         ->toContain("default-src 'self'")
         ->toContain("frame-ancestors 'none'")
         ->not->toContain('unsafe-eval');
-})->with(['/', '/neu', '/anmelden', '/datenschutz']);
+})->with(['/', '/einladung', '/anmelden', '/datenschutz']);
 
 it('sends HSTS on https', function () {
     $this->get('https://localhost/')->assertHeader('Strict-Transport-Security');
@@ -19,7 +19,8 @@ it('sends HSTS on https', function () {
 it('loads no external resources on public pages', function () {
     $html = $this->get('/')->getContent();
 
-    expect($html)->not->toMatch('#(src|href)="https?://(?!localhost)#');
+    // Plain links to other sites are fine, loaded resources are not.
+    expect($html)->not->toMatch('#(src|<link[^>]* href)="https?://(?!localhost)#');
 });
 
 it('has a rate limit on every public route', function () {

@@ -2,7 +2,7 @@
 
 # Zeitfinder
 
-Scheduling poll app (a nicer, faster alternative to classic date polls): organizers propose dates or time slots, share a link, participants answer Yes / No / If need be without an account, the organizer fixes the final date and everybody is notified by email.
+Scheduling poll app (a nicer, faster alternative to classic date polls): organizers propose dates or time slots, share a link, participants answer Yes / No / If need be without an account (creating polls needs an account unless the registration is open), the organizer fixes the final date and everybody is notified by email.
 
 The shared standards above apply in full. This file only lists what is added or deliberately different for this project.
 
@@ -43,16 +43,21 @@ Slash commands: `/login-audit` checks and hardens the login flow.
   - `HeartbeatRegistry` – tasks that run about once a minute (closing polls at `closes_at`, sending due results mails). Tasks must be idempotent and claim work atomically.
   - `AdminStatRegistry` – key figures on the admin dashboard (totals only).
   - `AccountDataRegistry` – what users lose when they delete their own account; a module that stores data belonging to an account registers a summary (shown before) and its deletion here.
-- Shared kernel: `app/Models/User`, `ActivityLog`, `app/Support/*` (`Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `DisplayTime`, `IcsCalendar`, `ActivityLogger`, `MailDelivery`, `MailText`, `Maintenance`, `Heartbeat`, `CalendarLinks`).
+- Shared kernel: `app/Models/User`, `ActivityLog`, `app/Support/*` (`Tokens`, `SafeRedirect`, `EmailAddress`, `Crawlers`, `Registration`, `DisplayTime`, `IcsCalendar`, `ActivityLogger`, `MailDelivery`, `MailText`, `Maintenance`, `Heartbeat`, `CalendarLinks`).
 - Admin: Filament panel `admin` in `app/Filament`, policies in `app/Policies` (registered in `AppServiceProvider`). Panel requires `is_admin` **and** a passkey-verified session (`EnsurePasskeySession`, flag set by a `PasskeyVerified` listener; magic-link/password sign-ins clear it).
 - Organizer and participant rights without account: encrypted cookies `zf_manage` / `zf_votes` via `Polls\Support\PollAccess`.
 
 SEO settings: single row `seo_settings` (`Seo\Models\SeoSetting::current()`), edited on the Filament page `app/Filament/Pages/SeoSettings.php`. `robots.txt` is a route, so there must be no `public/robots.txt`.
 
+Registration: single row `registration_settings` (mode `open`/`invite`/`closed`, default `invite`; name in the request form), Filament page `app/Filament/Pages/RegistrationSettings.php`. Invitation requests live in `Accounts` (`InvitationRequest`, `Actions/*Invitation*`), admin resource `InvitationRequests`.
+
 Legal settings: single row `legal_settings`, Filament page `app/Filament/Pages/LegalSettings.php`.
 
 Rules that are easy to break:
 
+- Never create a `User` or let guests create polls without asking `App\Support\Registration` (`allowsSignUp()`, `isOpen()`). Texts about accounts must fit all three modes. Tests start in invite mode; use `registrationMode()` from `tests/Pest.php`.
+- Invitation requests are personal data: no names or addresses in the activity log or in the mail to the admins.
+- The repository address comes from `SOURCE_URL` (set by the image build), never from the code.
 - Send mail through `App\Support\MailDelivery` (`canDeliver()`, `claim()` for the daily limit, `sent()`, `failed()`), so every mail leaves a log line and the `log`/`array` mailers are refused in production (they would write tokens into the log).
 - Links in mails come from `route()` with the forced root URL (`APP_URL`); never build URLs from the request host.
 - Public pages must work under the strict nonce CSP: no inline scripts, no inline `style` attributes, no external resources. Use `resources/js/*` with `data-*` hooks.

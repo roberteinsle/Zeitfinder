@@ -9,11 +9,12 @@ Only these pages may be indexed:
 | Page | Path |
 | --- | --- |
 | Home page | `/` |
-| New poll | `/neu` |
+| Request an invitation (mode *Nur mit Einladung*) | `/einladung` |
+| New poll (mode *Offen*) | `/neu` |
 | Privacy | `/datenschutz` |
 | Terms of use | `/nutzungsbedingungen` |
 
-Polls (`/u/…`), sign-in, account, imprint and admin pages are always `noindex` and never appear in the sitemap. Except for the imprint they are also disallowed in `robots.txt`. Poll links stay private even when someone shares them publicly.
+Polls (`/u/…`), invitation links, sign-in, account, imprint and admin pages are always `noindex` and never appear in the sitemap. Except for the imprint they are also disallowed in `robots.txt`. Poll links stay private even when someone shares them publicly.
 
 ## Protection of poll pages
 
