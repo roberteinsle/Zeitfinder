@@ -51,6 +51,16 @@ it('links the privacy notice next to the forms that ask for an email address', f
     ['/einladung', RegistrationMode::Invite],
 ]);
 
+it('describes accounts in the terms according to the registration mode', function () {
+    $this->get('/nutzungsbedingungen')->assertSee('ein Konto, das du auf Einladung bekommst.')->assertDontSee('ein Konto ist freiwillig');
+
+    registrationMode(RegistrationMode::Closed);
+    $this->get('/nutzungsbedingungen')->assertSee('brauchst du ein Konto.')->assertDontSee('auf Einladung');
+
+    registrationMode(RegistrationMode::Open);
+    $this->get('/nutzungsbedingungen')->assertSee('ein Konto ist freiwillig');
+});
+
 it('shows the terms of use with the minimum age and links them where accounts and polls are created', function () {
     legal();
 
