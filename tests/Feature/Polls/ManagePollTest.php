@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Modules\Notifications\Mail\FinalDateMail;
@@ -178,4 +179,45 @@ it('writes changes to the activity log without tokens', function () {
     $actions = ActivityLog::query()->pluck('action')->all();
     expect($actions)->toContain('poll.created', 'poll.finalized');
     expect(ActivityLog::query()->get()->toJson())->not->toContain($token);
+});
+
+it('tells the browser how many votes are lost when an option is removed', function () {
+    [$poll, $token] = createPoll();
+    grantManage($poll, $token);
+    $option = $poll->options->first();
+    app(SubmitVote::class)->create($poll, 'Max Mustermann', 'max@example.com', [$option->id => 'yes'], null);
+
+    $this->get("/u/{$poll->public_id}/verwalten")->assertOk()
+        ->assertSee('data-confirm-removal', false)
+        ->assertSee('value="'.$option->id.'" class="checkbox accent-danger-600" data-votes="1"', false);
+});
+
+it('points to invalid fields at the top of the management page and keeps the input', function () {
+    [$poll, $token] = createPoll();
+    grantManage($poll, $token);
+    $url = "/u/{$poll->public_id}/verwalten";
+    $option = $poll->options->first();
+
+    $this->get($url)->assertDontSee('Bitte prüfe die markierten Felder.');
+
+    $this->followingRedirects()->from($url)->put($url, ['title' => '', 'remove_options' => [$option->id]])->assertOk()
+        ->assertSee('Bitte prüfe die markierten Felder.')
+        ->assertSee('aria-describedby="title-error"', false)
+        ->assertSee('id="title-error"', false)
+        ->assertSeeInOrder(['value="'.$option->id.'" class="checkbox accent-danger-600"', 'checked'], false);
+    expect($poll->options()->whereKey($option->id)->exists())->toBeTrue();
+});
+
+it('links errors to their fields when creating a poll and voting', function () {
+    registrationMode(RegistrationMode::Open);
+
+    $this->followingRedirects()->from('/neu')->post('/neu', ['options' => [['date' => 'kaputt']], 'closes_at' => 'kaputt'])->assertOk()
+        ->assertSee('aria-describedby="organizer_email-error"', false)->assertSee('id="organizer_email-error"', false)
+        ->assertSee('aria-describedby="options-0-date-error"', false)->assertSee('id="options-0-date-error"', false)
+        ->assertSee('id="closes_at-error"', false);
+
+    [$poll] = createPoll();
+    $this->followingRedirects()->from("/u/{$poll->public_id}")->post("/u/{$poll->public_id}/antwort", ['name' => '', 'email' => 'kaputt'])->assertOk()
+        ->assertSee('aria-describedby="name-error"', false)->assertSee('id="name-error"', false)
+        ->assertSee('aria-describedby="email-error"', false)->assertSee('id="email-error"', false);
 });

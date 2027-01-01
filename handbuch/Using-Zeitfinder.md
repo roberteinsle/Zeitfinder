@@ -55,7 +55,7 @@ Open the admin link or, when signed in, **Verwalten** on the poll page (`/u/<id>
 - **Abstimmung beenden & Ergebnis senden** – end the voting without fixing a date yet; everybody with an address gets the results email right away (see below). The final date can still be fixed afterwards.
 - **Abstimmung wieder öffnen** – withdraw the final date or the closing and allow voting again (no emails are sent). A deadline that has already passed is removed; set a new one under **Umfrage bearbeiten** if needed.
 - **Teilnehmende** – see names; remove entries. Email addresses are not shown.
-- **Umfrage bearbeiten** – change title, location, description, the deadline (**Abstimmung offen bis**, only while voting is open; empty removes it) and the options above (including whether an email address is required to vote; turning it back on does not affect votes already cast without one), remove proposals (their answers are deleted) or add new ones. The final option cannot be removed; at least one option must remain.
+- **Umfrage bearbeiten** – change title, location, description, the deadline (**Abstimmung offen bis**, only while voting is open; empty removes it) and the options above (including whether an email address is required to vote; turning it back on does not affect votes already cast without one), remove proposals (their answers are deleted; before saving, the page asks for confirmation and says how many votes are lost) or add new ones. The final option cannot be removed; at least one option must remain.
 - **Umfrage löschen** – deletes the poll with all answers, irreversibly.
 
 ## Closing a poll

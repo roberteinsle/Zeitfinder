@@ -13,7 +13,7 @@
                 @csrf @method('PUT')
                 <div class="flex-1">
                     <label for="name" class="label">{{ __('Name') }}</label>
-                    <input id="name" name="name" type="text" maxlength="80" required value="{{ old('name', $user->name) }}" class="input @error('name') input-error @enderror">
+                    <input id="name" name="name" type="text" maxlength="80" required value="{{ old('name', $user->name) }}" class="input @error('name') input-error @enderror" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                     <x-field-error name="name" />
                 </div>
                 <button class="btn-secondary">{{ __('Speichern') }}</button>
@@ -42,8 +42,11 @@
                 </ul>
             @endif
 
-            <div class="mt-4 flex flex-col gap-2 sm:flex-row" data-passkey-supported hidden>
-                <input id="passkey-name" type="text" maxlength="60" placeholder="{{ __('Name, z. B. „Mein iPhone“') }}" class="input" aria-label="{{ __('Name des Passkeys') }}">
+            <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end" data-passkey-supported hidden>
+                <div class="flex-1">
+                    <label for="passkey-name" class="label">{{ __('Name des Passkeys') }} <span class="font-normal text-zinc-500">({{ __('optional') }})</span></label>
+                    <input id="passkey-name" type="text" maxlength="60" placeholder="{{ __('z. B. „Mein iPhone“') }}" class="input">
+                </div>
                 <button type="button" class="btn-primary shrink-0" data-passkey-register="passkey-name"><x-glyph name="plus" class="size-4" />{{ __('Passkey hinzufügen') }}</button>
             </div>
             <p class="mt-4 text-sm text-zinc-500" data-passkey-unsupported hidden>{{ __('Dieser Browser unterstützt keine Passkeys.') }}</p>
@@ -68,9 +71,12 @@
                         <p class="text-xs text-zinc-500">{{ __('Oder manuell eingeben:') }} <code class="break-all">{{ $pendingSecret }}</code></p>
                         <form method="POST" action="{{ route('account.password.confirm') }}" class="space-y-3">
                             @csrf
-                            <input name="code" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" required
-                                   class="input font-mono tracking-widest @error('code') input-error @enderror" placeholder="123456" aria-label="{{ __('Code') }}">
-                            <x-field-error name="code" />
+                            <div>
+                                <label for="code" class="label">{{ __('6-stelliger Code') }}</label>
+                                <input id="code" name="code" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" required
+                                       class="input font-mono tracking-widest @error('code') input-error @enderror" @error('code') aria-invalid="true" aria-describedby="code-error" @enderror placeholder="123456">
+                                <x-field-error name="code" />
+                            </div>
                             <button class="btn-primary w-full">{{ __('Bestätigen') }}</button>
                         </form>
                         <form method="POST" action="{{ route('account.password.cancel') }}">
@@ -86,7 +92,7 @@
                     <input type="text" name="username" value="{{ $user->email }}" autocomplete="username" class="hidden" readonly tabindex="-1" aria-hidden="true">
                     <div>
                         <label for="password" class="label">{{ __('Neues Passwort (mind. 12 Zeichen)') }}</label>
-                        <input id="password" name="password" type="password" maxlength="255" required autocomplete="new-password" class="input @error('password') input-error @enderror">
+                        <input id="password" name="password" type="password" maxlength="255" required autocomplete="new-password" class="input @error('password') input-error @enderror" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
                         <x-field-error name="password" />
                     </div>
                     <div>

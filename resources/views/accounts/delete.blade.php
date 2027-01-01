@@ -21,7 +21,7 @@
                     @csrf @method('DELETE')
                     <div>
                         <label for="email" class="label">{{ __('Zur Bestätigung deine E-Mail-Adresse (:email)', ['email' => $user->email]) }}</label>
-                        <input id="email" name="email" type="email" maxlength="255" required autocomplete="off" value="{{ old('email') }}" class="input @error('email') input-error @enderror">
+                        <input id="email" name="email" type="email" maxlength="255" required autocomplete="off" value="{{ old('email') }}" class="input @error('email') input-error @enderror" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                         <x-field-error name="email" />
                     </div>
                     <div class="flex flex-col gap-2 sm:flex-row">

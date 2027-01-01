@@ -145,7 +145,7 @@
                     <div>
                         <label for="name" class="label">{{ __('Dein Name') }}</label>
                         <input id="name" name="name" type="text" maxlength="80" required autocomplete="name"
-                               value="{{ old('name', $me?->name ?? auth()->user()?->displayNameForOthers()) }}" class="input @error('name') input-error @enderror">
+                               value="{{ old('name', $me?->name ?? auth()->user()?->displayNameForOthers()) }}" class="input @error('name') input-error @enderror" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                         <x-field-error name="name" />
                     </div>
                     @if (! $me)
@@ -159,7 +159,7 @@
                             <div>
                                 <label for="email" class="label">{{ $poll->require_email ? __('Deine E-Mail') : __('Deine E-Mail (freiwillig)') }}</label>
                                 <input id="email" name="email" type="email" maxlength="255" @required($poll->require_email) autocomplete="email"
-                                       value="{{ old('email') }}" class="input @error('email') input-error @enderror">
+                                       value="{{ old('email') }}" class="input @error('email') input-error @enderror" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                                 <x-field-error name="email" />
                                 @include('polls.partials.email-hint', ['optional' => ! $poll->require_email])
                             </div>

@@ -13,6 +13,27 @@ function initConfirmForms() {
     });
 }
 
+// Removing options deletes their votes too: say how many before saving.
+function initConfirmRemoval() {
+    document.querySelectorAll('form[data-confirm-removal]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const marked = [...form.querySelectorAll('input[name="remove_options[]"]:checked')];
+            if (marked.length === 0) {
+                return;
+            }
+            const { one, many, votesOne, votesMany } = form.dataset;
+            const votes = marked.reduce((sum, input) => sum + Number(input.dataset.votes), 0);
+            const lines = [marked.length === 1 ? one : many.replace(':count', String(marked.length))];
+            if (votes > 0) {
+                lines.push(votes === 1 ? votesOne : votesMany.replace(':count', String(votes)));
+            }
+            if (!window.confirm(lines.join('\n\n'))) {
+                event.preventDefault();
+            }
+        });
+    });
+}
+
 // Unanswered options count as "no": say so once before sending, a second tap sends anyway.
 function initMissingAnswers() {
     document.querySelectorAll('form[data-check-answers]').forEach((form) => {
@@ -71,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initClipboard();
     initPasskeys();
     initConfirmForms();
+    initConfirmRemoval();
     initQuickAnswers();
     initMissingAnswers();
     initSubmitOnce();
