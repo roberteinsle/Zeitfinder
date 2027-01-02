@@ -6,7 +6,7 @@
             <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Mit dem Knopf legst du dein Konto an und bist gleich angemeldet.') }}</p>
             <form method="POST" action="{{ route('invitation.accept', ['invitation' => $token]) }}" class="mt-6">
                 @csrf
-                <button type="submit" class="btn-primary min-h-12 w-full">{{ __('Konto anlegen') }}</button>
+                <button type="submit" class="btn-primary min-h-12 w-full" data-busy="{{ __('Wird angelegt …') }}">{{ __('Konto anlegen') }}</button>
             </form>
             <p class="mt-4 text-xs text-zinc-500">
                 <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Mehr zum Datenschutz') }}</a>.

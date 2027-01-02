@@ -59,7 +59,7 @@
                     <input id="homepage" name="homepage" type="text" tabindex="-1" autocomplete="off">
                 </div>
 
-                <button type="submit" class="btn-primary min-h-12 w-full text-base sm:w-auto sm:px-8">{{ __('Anfrage senden') }}</button>
+                <button type="submit" class="btn-primary min-h-12 w-full text-base sm:w-auto sm:px-8" data-busy="{{ __('Wird gesendet …') }}">{{ __('Anfrage senden') }}</button>
                 <p class="text-xs text-zinc-500">{{ __('Wir nutzen deine Angaben nur, um über die Einladung zu entscheiden.') }}
                     <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Mehr zum Datenschutz') }}</a>.
                     {{ __('Es gelten die') }} <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="underline underline-offset-2">{{ __('Nutzungsbedingungen') }}</a> {{ __('(ab 16 Jahren).') }}</p>

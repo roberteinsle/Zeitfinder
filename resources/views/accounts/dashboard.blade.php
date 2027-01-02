@@ -8,7 +8,7 @@
                 <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Richte einen Passkey ein – Anmeldung per Face ID oder Fingerabdruck in einer Sekunde.') }}</p>
                 <p class="field-error" data-passkey-error hidden></p>
             </div>
-            <button type="button" class="btn-primary shrink-0" data-passkey-register>{{ __('Passkey einrichten') }}</button>
+            <button type="button" class="btn-primary shrink-0" data-passkey-register data-busy="{{ __('Wird eingerichtet …') }}">{{ __('Passkey einrichten') }}</button>
         </div>
     @endif
 
@@ -25,7 +25,7 @@
             <a href="{{ route('account.security') }}" class="btn-secondary"><x-glyph name="cog" class="size-4" />{{ __('Sicherheit') }}</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="btn-ghost"><x-glyph name="logout" class="size-4" />{{ __('Abmelden') }}</button>
+                <button class="btn-ghost" data-busy="{{ __('Wird abgemeldet …') }}"><x-glyph name="logout" class="size-4" />{{ __('Abmelden') }}</button>
             </form>
         </div>
     </div>
