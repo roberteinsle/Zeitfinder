@@ -16,7 +16,7 @@
                     <input id="name" name="name" type="text" maxlength="80" required value="{{ old('name', $user->name) }}" class="input @error('name') input-error @enderror" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                     <x-field-error name="name" />
                 </div>
-                <button class="btn-secondary">{{ __('Speichern') }}</button>
+                <button class="btn-secondary" data-busy="{{ __('Wird gespeichert …') }}">{{ __('Speichern') }}</button>
             </form>
         </section>
 
@@ -47,7 +47,7 @@
                     <label for="passkey-name" class="label">{{ __('Name des Passkeys') }} <span class="font-normal text-zinc-500">({{ __('optional') }})</span></label>
                     <input id="passkey-name" type="text" maxlength="60" placeholder="{{ __('z. B. „Mein iPhone“') }}" class="input">
                 </div>
-                <button type="button" class="btn-primary shrink-0" data-passkey-register="passkey-name"><x-glyph name="plus" class="size-4" />{{ __('Passkey hinzufügen') }}</button>
+                <button type="button" class="btn-primary shrink-0" data-passkey-register="passkey-name" data-busy="{{ __('Wird eingerichtet …') }}"><x-glyph name="plus" class="size-4" />{{ __('Passkey hinzufügen') }}</button>
             </div>
             <p class="mt-4 text-sm text-zinc-500" data-passkey-unsupported hidden>{{ __('Dieser Browser unterstützt keine Passkeys.') }}</p>
             <p class="field-error" data-passkey-error hidden></p>
@@ -61,7 +61,7 @@
                 <p class="mt-2 text-sm text-success-700 dark:text-success-400">{{ __('Aktiv. Bei der Anmeldung mit Passwort fragen wir immer nach einem Code aus deiner Authenticator-App.') }}</p>
                 <form method="POST" action="{{ route('account.password.disable') }}" class="mt-4" data-confirm="{{ __('Anmeldung mit Passwort deaktivieren?') }}">
                     @csrf @method('DELETE')
-                    <button class="btn-danger">{{ __('Deaktivieren') }}</button>
+                    <button class="btn-danger" data-busy="{{ __('Wird deaktiviert …') }}">{{ __('Deaktivieren') }}</button>
                 </form>
             @elseif ($pendingQr)
                 <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Scanne den QR-Code mit deiner Authenticator-App und gib den angezeigten Code ein. Erst dann wird das Passwort aktiv.') }}</p>
@@ -77,7 +77,7 @@
                                        class="input font-mono tracking-widest @error('code') input-error @enderror" @error('code') aria-invalid="true" aria-describedby="code-error" @enderror placeholder="123456">
                                 <x-field-error name="code" />
                             </div>
-                            <button class="btn-primary w-full">{{ __('Bestätigen') }}</button>
+                            <button class="btn-primary w-full" data-busy="{{ __('Wird bestätigt …') }}">{{ __('Bestätigen') }}</button>
                         </form>
                         <form method="POST" action="{{ route('account.password.cancel') }}">
                             @csrf
@@ -99,7 +99,7 @@
                         <label for="password_confirmation" class="label">{{ __('Passwort wiederholen') }}</label>
                         <input id="password_confirmation" name="password_confirmation" type="password" maxlength="255" required autocomplete="new-password" class="input">
                     </div>
-                    <button class="btn-secondary">{{ __('Weiter zur Zwei-Faktor-Einrichtung') }}</button>
+                    <button class="btn-secondary" data-busy="{{ __('Einen Moment …') }}">{{ __('Weiter zur Zwei-Faktor-Einrichtung') }}</button>
                 </form>
             @endif
         </section>

@@ -1,4 +1,5 @@
 import { Passkeys, UserCancelledError } from '@laravel/passkeys';
+import { clearBusy, setBusy } from './busy';
 
 function showError(container, error) {
     const target = container.querySelector('[data-passkey-error]');
@@ -10,13 +11,15 @@ function showError(container, error) {
 }
 
 async function run(button, action) {
-    button.disabled = true;
+    const scope = button.closest('[data-passkey-scope]') ?? document.body;
+    scope.querySelectorAll('[data-passkey-error]').forEach((el) => (el.hidden = true));
+    setBusy(button);
     try {
+        // Every action ends by loading another page, so the button stays busy until then.
         await action();
     } catch (error) {
-        showError(button.closest('[data-passkey-scope]') ?? document.body, error);
-    } finally {
-        button.disabled = false;
+        clearBusy(button);
+        showError(scope, error);
     }
 }
 

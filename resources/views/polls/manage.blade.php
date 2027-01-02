@@ -35,7 +35,7 @@
                 <p class="mt-1 text-sm text-zinc-500">{{ __('Festgelegt am :date. Alle Teilnehmenden wurden per E-Mail informiert.', ['date' => DisplayTime::dateTime($poll->finalized_at ?? now())]) }}</p>
                 <form method="POST" action="{{ route('polls.reopen', $poll) }}" class="mt-5" data-confirm="{{ __('Abstimmung wieder öffnen? Der festgelegte Termin wird zurückgenommen.') }}">
                     @csrf
-                    <button class="btn-secondary">{{ __('Abstimmung wieder öffnen') }}</button>
+                    <button class="btn-secondary" data-busy="{{ __('Wird geöffnet …') }}">{{ __('Abstimmung wieder öffnen') }}</button>
                 </form>
             @else
                 @if ($poll->isClosed())
@@ -50,7 +50,7 @@
                         </p>
                         <form method="POST" action="{{ route('polls.reopen', $poll) }}" class="mt-3" data-confirm="{{ __('Abstimmung wieder öffnen?') }}">
                             @csrf
-                            <button class="btn-secondary">{{ __('Abstimmung wieder öffnen') }}</button>
+                            <button class="btn-secondary" data-busy="{{ __('Wird geöffnet …') }}">{{ __('Abstimmung wieder öffnen') }}</button>
                         </form>
                     </div>
                 @endif
@@ -77,7 +77,7 @@
                             </label>
                         @endforeach
                     </div>
-                    <button type="submit" class="btn-primary mt-5 w-full sm:w-auto"><x-glyph name="check" class="size-4" />{{ __('Termin festlegen & alle benachrichtigen') }}</button>
+                    <button type="submit" class="btn-primary mt-5 w-full sm:w-auto" data-busy="{{ __('Wird festgelegt …') }}"><x-glyph name="check" class="size-4" />{{ __('Termin festlegen & alle benachrichtigen') }}</button>
                 </form>
 
                 @if ($poll->isOpen())
@@ -86,7 +86,7 @@
                         <p class="mt-1 text-sm text-zinc-500">{{ __('Niemand kann mehr abstimmen, und alle mit E-Mail-Adresse bekommen sofort das Ergebnis mit dem Termin, der die meisten Stimmen hat. Den finalen Termin kannst du danach noch festlegen.') }}</p>
                         <form method="POST" action="{{ route('polls.close', $poll) }}" class="mt-3" data-confirm="{{ __('Abstimmung jetzt beenden und allen das Ergebnis schicken?') }}">
                             @csrf
-                            <button type="submit" class="btn-secondary w-full sm:w-auto"><x-glyph name="lock" class="size-4" />{{ __('Abstimmung beenden & Ergebnis senden') }}</button>
+                            <button type="submit" class="btn-secondary w-full sm:w-auto" data-busy="{{ __('Wird beendet …') }}"><x-glyph name="lock" class="size-4" />{{ __('Abstimmung beenden & Ergebnis senden') }}</button>
                         </form>
                     </div>
                 @endif
@@ -193,7 +193,7 @@
                 @include('polls.partials.option-rows', ['name' => 'new_options', 'rows' => old('new_options', []), 'minOne' => false])
             </div>
 
-            <button type="submit" class="btn-primary">{{ __('Änderungen speichern') }}</button>
+            <button type="submit" class="btn-primary" data-busy="{{ __('Wird gespeichert …') }}">{{ __('Änderungen speichern') }}</button>
         </form>
     </section>
 
@@ -202,7 +202,7 @@
         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Löscht die Umfrage mit allen Antworten. Das lässt sich nicht rückgängig machen.') }}</p>
         <form method="POST" action="{{ route('polls.destroy', $poll) }}" class="mt-4" data-confirm="{{ __('Umfrage endgültig löschen?') }}">
             @csrf @method('DELETE')
-            <button class="btn-danger"><x-glyph name="trash" class="size-4" />{{ __('Endgültig löschen') }}</button>
+            <button class="btn-danger" data-busy="{{ __('Wird gelöscht …') }}"><x-glyph name="trash" class="size-4" />{{ __('Endgültig löschen') }}</button>
         </form>
     </section>
 </x-layouts.app>

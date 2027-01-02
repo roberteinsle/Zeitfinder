@@ -1,4 +1,5 @@
 // Vanilla JS only: no inline scripts or eval, so the strict CSP stays intact.
+import { initBusyForms } from './busy';
 import { initOptionRows } from './options';
 import { initClipboard } from './clipboard';
 import { initPasskeys } from './passkeys';
@@ -62,19 +63,6 @@ function initMissingAnswers() {
     });
 }
 
-function initSubmitOnce() {
-    document.querySelectorAll('form:not([data-allow-resubmit])').forEach((form) => {
-        form.addEventListener('submit', (event) => {
-            if (event.defaultPrevented) {
-                return;
-            }
-            form.querySelectorAll('button[type="submit"]').forEach((button) => {
-                window.setTimeout(() => (button.disabled = true), 0);
-            });
-        });
-    });
-}
-
 function initQuickAnswers() {
     document.querySelectorAll('[data-set-all]').forEach((button) => {
         button.addEventListener('click', () => {
@@ -95,5 +83,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initConfirmRemoval();
     initQuickAnswers();
     initMissingAnswers();
-    initSubmitOnce();
+    initBusyForms();
 });

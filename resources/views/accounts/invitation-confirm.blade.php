@@ -6,7 +6,7 @@
             <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Bestätige deine E-Mail-Adresse, dann kommt deine Anfrage bei uns an.') }}</p>
             <form method="POST" action="{{ route('invitation.confirm', ['invitation' => $token]) }}" class="mt-6">
                 @csrf
-                <button type="submit" class="btn-primary min-h-12 w-full">{{ __('E-Mail-Adresse bestätigen') }}</button>
+                <button type="submit" class="btn-primary min-h-12 w-full" data-busy="{{ __('Wird bestätigt …') }}">{{ __('E-Mail-Adresse bestätigen') }}</button>
             </form>
         </div>
     </div>

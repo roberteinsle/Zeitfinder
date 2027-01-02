@@ -8,7 +8,7 @@
                    class="input @error('email') input-error @enderror" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror placeholder="erika@example.com">
             <x-field-error name="email" />
         </div>
-        <button type="submit" class="btn-primary w-full">{{ __('Anmeldelink senden') }}</button>
+        <button type="submit" class="btn-primary w-full" data-busy="{{ __('Wird gesendet …') }}">{{ __('Anmeldelink senden') }}</button>
         <p class="text-xs text-zinc-500">{{ \App\Support\Registration::isOpen()
                 ? __('Beim ersten Mal legen wir damit dein Konto an und speichern deine E-Mail-Adresse.')
                 : __('Der Link kommt nur an, wenn es zu deiner Adresse ein Konto gibt.') }}

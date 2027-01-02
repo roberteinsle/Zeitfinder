@@ -115,7 +115,7 @@
             </section>
 
             <div class="sticky bottom-20 z-10 sm:static">
-                <button type="submit" class="btn-primary min-h-12 w-full text-base sm:w-auto sm:px-8">{{ __('Umfrage erstellen') }} <x-glyph name="arrow-right" class="size-4" /></button>
+                <button type="submit" class="btn-primary min-h-12 w-full text-base sm:w-auto sm:px-8" data-busy="{{ __('Wird erstellt …') }}">{{ __('Umfrage erstellen') }} <x-glyph name="arrow-right" class="size-4" /></button>
             </div>
         </form>
     </div>

@@ -214,7 +214,7 @@
                     <p class="rounded-xl bg-maybe-200 px-4 py-3 text-sm font-medium text-night" role="alert" data-missing-answers hidden
                        data-one="{{ __('Ein Termin ist noch ohne Antwort und zählt als Nein. Zum Absenden tippe noch einmal.') }}"
                        data-many="{{ __(':count Termine sind noch ohne Antwort und zählen als Nein. Zum Absenden tippe noch einmal.') }}"></p>
-                    <button type="submit" class="btn-primary min-h-12 w-full text-base sm:w-auto sm:px-8">{{ $me ? __('Antwort aktualisieren') : __('Antwort senden') }}</button>
+                    <button type="submit" class="btn-primary min-h-12 w-full text-base sm:w-auto sm:px-8" data-busy="{{ __('Wird gesendet …') }}">{{ $me ? __('Antwort aktualisieren') : __('Antwort senden') }}</button>
                 </div>
                 @guest
                     @if (! $me)

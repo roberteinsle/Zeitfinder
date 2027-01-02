@@ -11,7 +11,7 @@
                            class="input text-center font-mono text-2xl tracking-[.4em] @error('code') input-error @enderror" @error('code') aria-invalid="true" aria-describedby="code-error" @enderror>
                     <x-field-error name="code" />
                 </div>
-                <button type="submit" class="btn-primary w-full">{{ __('Anmelden') }}</button>
+                <button type="submit" class="btn-primary w-full" data-busy="{{ __('Wird angemeldet …') }}">{{ __('Anmelden') }}</button>
             </form>
         </div>
     </div>

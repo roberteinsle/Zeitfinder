@@ -14,7 +14,7 @@
             <input id="pw-password" name="password" type="password" maxlength="255" required autocomplete="current-password" class="input @error('password') input-error @enderror" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
             <x-field-error name="password" />
         </div>
-        <button type="submit" class="btn-secondary w-full">{{ __('Weiter') }}</button>
+        <button type="submit" class="btn-secondary w-full" data-busy="{{ __('Wird geprüft …') }}">{{ __('Weiter') }}</button>
         <p class="text-xs text-zinc-500">{{ __('Ein Passwort kannst du nach der ersten Anmeldung unter „Sicherheit“ einrichten.') }}</p>
     </form>
 </details>

@@ -25,7 +25,7 @@
                         <x-field-error name="email" />
                     </div>
                     <div class="flex flex-col gap-2 sm:flex-row">
-                        <button class="btn-danger">{{ __('Konto endgültig löschen') }}</button>
+                        <button class="btn-danger" data-busy="{{ __('Wird gelöscht …') }}">{{ __('Konto endgültig löschen') }}</button>
                         <a href="{{ route('account.security') }}" class="btn-ghost">{{ __('Abbrechen') }}</a>
                     </div>
                 </form>

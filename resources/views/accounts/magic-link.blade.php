@@ -6,7 +6,7 @@
             <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Klicke auf den Knopf, um dich anzumelden.') }}</p>
             <form method="POST" action="{{ route('magic-link.redeem', ['token' => $token]) }}" class="mt-6">
                 @csrf
-                <button type="submit" class="btn-primary w-full">{{ __('Jetzt anmelden') }}</button>
+                <button type="submit" class="btn-primary w-full" data-busy="{{ __('Wird angemeldet …') }}">{{ __('Jetzt anmelden') }}</button>
             </form>
         </div>
     </div>
